@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import RingkasCitationProof from '../components/RingkasCitationProof';
 import OpenBillDeltaChart from '../components/OpenBillDeltaChart.astro';
@@ -36,8 +36,9 @@ import podesMapImg from '../assets/projects/podes-map.png';
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-8">
       <!-- Left 7 columns -->
       <div class="min-w-0 lg:col-span-7 lg:pr-4">
-        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          {SITE.roleLabel} · {SITE.location}
+        <p class="m-0 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+          <span>{SITE.roleLabel}</span>
+          <span class="text-[var(--ink-muted)]">{SITE.location}</span>
         </p>
 
         <h1 id="hero-heading" class="mt-3 max-w-[20ch] lg:max-w-[16ch]">
@@ -186,7 +187,7 @@ import podesMapImg from '../assets/projects/podes-map.png';
               {RINGKAS_STUDY.summary}
             </p>
 
-            <ul class="m-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
+            <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
               {RINGKAS_STUDY.highlights.map((item) => (
                 <li>{item}</li>
               ))}
@@ -245,6 +246,13 @@ import podesMapImg from '../assets/projects/podes-map.png';
           </div>
 
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2 lg:shrink-0">
+            <a
+              href="/work/ringkas"
+              class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
+            >
+              <span>Read case study</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
             {RINGKAS_STUDY.links.map((link) => (
               <a
                 href={link.href}
@@ -327,7 +335,7 @@ import podesMapImg from '../assets/projects/podes-map.png';
             </div>
           </div>
 
-          <ul class="m-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
+          <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
             {PODES_STUDY.highlights.map((item) => (
               <li>{item}</li>
             ))}
@@ -421,13 +429,13 @@ import podesMapImg from '../assets/projects/podes-map.png';
             ))}
           </div>
 
-          <ul class="m-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
+          <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
             {OPENBILL_STUDY.highlights.map((item) => (
               <li>{item}</li>
             ))}
           </ul>
 
-          <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+          <div class="mt-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
             <strong class="font-medium text-[var(--ink)]">Privacy &amp; billing boundary:</strong>{' '}
             {OPENBILL_STUDY.disclaimer} {OPENBILL_STUDY.accessNote}
           </div>
@@ -464,7 +472,7 @@ import podesMapImg from '../assets/projects/podes-map.png';
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          Research &amp; Publication · 04
+          Research &amp; Publication
         </p>
         <h2 id="research-heading" class="mt-2">
           Controlled Evaluation &amp; Peer-Reviewed Work
@@ -585,6 +593,13 @@ import podesMapImg from '../assets/projects/podes-map.png';
         </p>
 
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+          <a
+            href="/work/rag-thesis"
+            class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
+          >
+            <span>Read case study</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
           {RAG_THESIS.links.map((link) => (
             <a
               href={link.href}

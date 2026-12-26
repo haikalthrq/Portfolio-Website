@@ -1,0 +1,213 @@
+---
+order: 4
+slug: "rag-thesis"
+title: "Analysis of Chunking Methods on RAG Performance for BPS Statistical Publications"
+question: "Can a RAG system score high on lexical overlap while returning the wrong number?"
+summary: "Controlled undergraduate thesis experiment comparing three chunking strategies (element_based, maxmin_semantic, recursive) over Indonesian BPS statistical PDFs using Qwen3 embeddings, ChromaDB, 30 QA pairs, and 416 manual chunk relevance annotations."
+period: "B.Sc. Thesis · Universitas Brawijaya (Yudisium Jul 2026)"
+context: "Undergraduate Research Thesis · Informatics Engineering"
+category: "research"
+accessLevel: "open_source"
+accessNote: "Source code, final evaluation artifacts, top-1 qualitative audit notes, and matched-26 sensitivity notes are publicly inspectable on GitHub."
+disclaimer: "Academic thesis benchmark strictly separate from RINGKAS production benchmarks (different corpus subset, Qwen3 embeddings, ChromaDB, and evaluation protocol)."
+role:
+  - "Research design, controlled experimental protocol & chunking implementation"
+  - "Manual construction of 30 BPS statistical QA pairs and 416 chunk relevance annotations"
+  - "Matched-26 missing-label sensitivity audit and qualitative top-1 error analysis (Q001)"
+links:
+  repo: "https://github.com/haikalthrq/RAG-Thesis"
+  evaluation: "https://github.com/haikalthrq/RAG-Thesis/tree/main/results/final/analysis10"
+lastVerified: "2026-12-26"
+featured: true
+metrics:
+  - id: "chunk_relevance_annotations"
+    label: "Manual chunk relevance annotations"
+    value: "416"
+    sampleSize: 416
+    sampleUnit: "manual chunk relevance annotations across 30 QA pairs"
+    scope: "3 chunking strategies (element_based, maxmin_semantic, recursive) on Indonesian BPS statistical PDFs using Qwen3 embeddings and ChromaDB"
+    method: "Manual chunk relevance annotation protocol"
+    sourceUrl: "https://github.com/haikalthrq/RAG-Thesis/tree/main/results/final/analysis10"
+    limitation: "Scoped to the academic BPS thesis PDF subset; includes missing-label queries audited separately via matched-26 sensitivity."
+  - id: "matched_26_sensitivity"
+    label: "Matched-subset sensitivity audit"
+    value: "26 / 30"
+    sampleSize: 30
+    sampleUnit: "QA pairs audited for missing-label sensitivity (26 matched valid across all 3 methods)"
+    scope: "Evaluated whether method rankings shift when missing-label queries are excluded"
+    method: "Matched-26 rank-sensitivity audit"
+    sourceUrl: "https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/matched_26_sensitivity_notes.md"
+    limitation: "Diagnostic subset check for label completeness; does not represent an open-domain benchmark or RINGKAS production suite."
+  - id: "q001_lexical_trap"
+    label: "Q001 ROUGE-L recall on wrong number"
+    value: "0.6667"
+    sampleSize: 1
+    sampleUnit: "illustrative failure case (Q001 ROUGE-L recall on wrong numeric output 4.09 vs gold 147.78)"
+    scope: "Recursive (k=1) returned wrong figure 4.09 yet scored ROUGE-L recall 0.6667; Element-Based (k=1) abstained cleanly at 0.6190 (0.6667 at k=2)"
+    method: "Top-1 qualitative error audit (Q001)"
+    sourceUrl: "https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/top1_10_audit_notes.md"
+    limitation: "Single-case diagnostic example demonstrating why lexical overlap fails to detect numeric hallucinations."
+---
+
+## 1. Overview & Question
+
+**Guiding question:** *Can a RAG system score high on lexical overlap while returning the wrong number?*
+
+Standard automated generation metrics such as `ROUGE-L` measure how many words overlap in sequence between a generated answer and a reference sentence. For statistical publications published by Badan Pusat Statistik (BPS), however, most of a sentence consists of boilerplate indicator wording—while a single wrong number invalidates the entire claim.
+
+In my B.Sc. Informatics Engineering thesis at Universitas Brawijaya (*Yudisium Jul 2026*), I ran a controlled comparison of three document chunking strategies on Indonesian BPS statistical PDFs. Beyond aggregate retrieval ranking, the qualitative audit exposed a concrete failure mode (`Q001`) that shaped how I later designed claim-level verification in [RINGKAS](/work/ringkas).
+
+## 2. Problem & Constraints
+
+Statistical PDFs break common assumptions in textbook RAG tutorials:
+
+- **Fixed-size slicing severs table context:** When `recursive` splitting cuts across multi-row statistical tables or footnotes, numeric cells remain searchable but lose their column header, indicator label, or period.
+- **Incomplete ground-truth labels skew comparisons:** Evaluating multiple chunkers against the same 30 QA pairs introduces unannotated chunks where one method pulls a passage missing from the pooled label set. Comparing raw averages without checking missing-label sensitivity risks reporting artifacts of annotation coverage rather than chunking quality.
+- **Lexical evaluation hides numeric errors:** A model that reproduces the exact Indonesian phrasing of a gold answer while substituting the wrong statistic still receives a deceptively strong lexical-overlap score.
+
+## 3. My Role & Ownership
+
+This thesis is an individual undergraduate research project supervised within the Department of Informatics Engineering at Universitas Brawijaya:
+
+- Designed the controlled experimental protocol holding embedding model (`Qwen3`), vector store (`ChromaDB`), and QA evaluation set constant across all three chunking strategies.
+- Implemented the chunking, indexing, retrieval, and generation evaluation pipelines in [RAG-Thesis](https://github.com/haikalthrq/RAG-Thesis).
+- Authored and audited the **`30` BPS statistical QA pairs** and **`416` manual chunk relevance annotations**.
+- Executed the **matched-`26` sensitivity audit** and documented the qualitative top-1 failure analysis (`Q001`).
+
+## 4. Experimental Protocol & Engineering Decisions
+
+To isolate the effect of chunking strategy on RAG performance without confounding variables, the experiment fixed the downstream retrieval stack and varied only how source PDFs were segmented:
+
+<div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="RAG-Thesis experimental protocol summary">
+  <table class="min-w-[34rem]">
+    <caption>Controlled Experimental Setup — Academic Thesis Protocol</caption>
+    <thead>
+      <tr>
+        <th scope="col">Component</th>
+        <th scope="col">Setting</th>
+        <th scope="col">Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Chunking strategies</strong></td>
+        <td><code>element_based</code>, <code>maxmin_semantic</code>, <code>recursive</code></td>
+        <td>Compare structure-aware PDF segmentation against semantic similarity grouping and fixed recursive splitting.</td>
+      </tr>
+      <tr>
+        <td><strong>Embedding model</strong></td>
+        <td><code>Qwen3</code> embeddings</td>
+        <td>Held constant across all three strategies so vector representation does not confound chunking results.</td>
+      </tr>
+      <tr>
+        <td><strong>Vector database</strong></td>
+        <td><code>ChromaDB</code></td>
+        <td>Reproducible local indexing and top-<code>k</code> retrieval per strategy.</td>
+      </tr>
+      <tr>
+        <td><strong>Evaluation set</strong></td>
+        <td><code>30</code> QA pairs · <code>416</code> manual chunk relevance annotations</td>
+        <td>Grounds retrieval relevance scoring across Indonesian BPS statistical PDFs.</td>
+      </tr>
+      <tr>
+        <td><strong>Sensitivity check</strong></td>
+        <td>Matched-<code>26</code> subset (out of <code>30</code> QA pairs)</td>
+        <td>Verifies whether method rankings remain stable after excluding missing-label queries.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Why Matched-`26` Sensitivity Auditing Mattered
+
+When pooling manual relevance annotations across three distinct chunking algorithms, four of the `30` QA pairs exhibited missing relevance-label coverage across at least one strategy. Rather than silently treating unlabeled passages as irrelevant—which penalizes whichever method retrieves unreviewed text—I isolated the **`26` matched QA pairs** with valid annotations across all three methods ([matched_26_sensitivity_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/matched_26_sensitivity_notes.md)) and checked whether relative method rankings shifted once missing-label queries were excluded.
+
+## 5. Evaluation, Empirical Finding (`Q001`) & Limitations
+
+### The `Q001` Lexical-Overlap Trap
+
+The clearest diagnostic finding came from the top-1 qualitative audit ([top1_10_audit_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/top1_10_audit_notes.md)). On question **`Q001`**, the verified gold reference figure was **`147.78`** (Indonesian decimal notation: `147,78`).
+
+<div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="RAG-Thesis Q001 full comparison table">
+  <table class="min-w-[36rem]">
+    <caption>Empirical Q001 Comparison (ROUGE-L Recall) — Gold Reference: 147.78</caption>
+    <thead>
+      <tr>
+        <th scope="col">Method / Setting</th>
+        <th scope="col">Numeric Output</th>
+        <th scope="col" class="text-right">ROUGE-L Recall</th>
+        <th scope="col">Qualitative Assessment</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Gold Reference</strong></td>
+        <td class="font-mono-meta font-semibold">147.78</td>
+        <td class="text-right font-mono-meta">—</td>
+        <td>Ground-truth target statistic from primary BPS PDF</td>
+      </tr>
+      <tr>
+        <td><strong>Recursive (k=1)</strong></td>
+        <td class="font-mono-meta font-semibold text-[var(--status-caution)]">4.09</td>
+        <td class="text-right font-mono-meta font-semibold">0.6667</td>
+        <td>
+          <span class="status-pill status-pill--caution status-pill--compact">Wrong number · High overlap</span>
+          <span class="mt-1 block text-[length:var(--text-xs)] text-[var(--ink-muted)]">Fluent sentence structure inflated ROUGE-L recall despite an error of more than 36× in magnitude.</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Element-Based (k=1)</strong></td>
+        <td class="font-mono-meta font-semibold text-[var(--status-verified)]">Abstained</td>
+        <td class="text-right font-mono-meta">0.6190</td>
+        <td>
+          <span class="status-pill status-pill--verified status-pill--compact">Safe abstention</span>
+          <span class="mt-1 block text-[length:var(--text-xs)] text-[var(--ink-muted)]">Refused to emit an unsupported figure when context lacked sufficient evidence, scoring lower than the wrong answer under ROUGE-L.</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Element-Based (k=2)</strong></td>
+        <td class="font-mono-meta font-semibold text-[var(--status-verified)]">Abstained</td>
+        <td class="text-right font-mono-meta font-semibold">0.6667</td>
+        <td>
+          <span class="status-pill status-pill--verified status-pill--compact">Tied recall · No guess</span>
+          <span class="mt-1 block text-[length:var(--text-xs)] text-[var(--ink-muted)]">Achieved identical ROUGE-L recall (0.6667) to Recursive (k=1) without fabricating a number.</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### How `Q001` Shaped `RINGKAS`
+
+Under lexical overlap alone, `Recursive (k=1)` returning **`4.09`** instead of **`147.78`** outperformed a clean abstention (`Element-Based k=1`, `0.6190`) and tied `Element-Based (k=2)` (`0.6667`). That single empirical demonstration directly motivated three design decisions in my subsequent production system, [RINGKAS](/work/ringkas):
+
+1. **Claim-level numeric & cell grounding:** Every statistic must map to a specific page and table cell—not merely a retrieved text chunk.
+2. **Explicit refusal & clarification:** Abstaining on ambiguous or unsupported queries is treated as a first-class *correct* outcome (tracked explicitly in RINGKAS's `6/6` ambiguous-table abstentions).
+3. **Deterministic unit & semantic guards:** Numeric checks and variable-ID guards (such as separating `var=286` vs `var=288` in defect `#491`) catch numeric mismatches that lexical metrics miss.
+
+### Limitations & Strict Benchmark Separation
+
+- **Small controlled sample:** `30` QA pairs (`26` matched valid) and `416` manual annotations are appropriate for controlled academic hypothesis testing, not broad open-domain accuracy claims.
+- **Single-case diagnostic (`Q001`):** The `0.6667` ROUGE-L recall figure illustrates a structural flaw in lexical evaluation; it must not be cited as an aggregate benchmark score.
+
+<div class="case-callout case-callout--soft">
+  <p>
+    <strong>Strict separation from <code>RINGKAS</code>:</strong> This academic study uses <code>Qwen3</code> embeddings, <code>ChromaDB</code>, <code>30</code> QA pairs, and <code>416</code> manual chunk annotations. Never combine these figures with <a href="/work/ringkas">RINGKAS production benchmarks</a> (<code>109</code> BPS PDFs, Docling/PyMuPDF, Qdrant, <code>EmbeddingGemma-2</code> / frozen <code>BGE-M3</code>, <code>807-cell</code> audit, and <code>43-case</code> atomic-facts suite).
+  </p>
+</div>
+
+## 6. Resources, Audit Artifacts & Companion Publication
+
+### Thesis Artifacts (GitHub)
+
+- **Repository:** [github.com/haikalthrq/RAG-Thesis](https://github.com/haikalthrq/RAG-Thesis)
+- **Final evaluation directory:** [results/final/analysis10](https://github.com/haikalthrq/RAG-Thesis/tree/main/results/final/analysis10)
+- **Top-1 qualitative audit (`Q001`):** [top1_10_audit_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/top1_10_audit_notes.md)
+- **Matched-26 sensitivity notes:** [matched_26_sensitivity_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/matched_26_sensitivity_notes.md)
+
+### Companion Peer-Reviewed Journal Paper (JITeCS 2025)
+
+Alongside this thesis, I co-authored a peer-reviewed journal publication at Universitas Brawijaya examining comparative machine learning evaluation for data-driven decision-making:
+
+> **Co-author** — *"Comparative Analysis of Machine Learning Algorithms for Optimal Decision-Making in Data-Driven Applications,"* *Journal of Information Technology and Computer Science (JITeCS)*, Universitas Brawijaya, 2025.  
+> **DOI:** [10.25126/jitecs.2025101921](https://doi.org/10.25126/jitecs.2025101921) · **GARUDA:** [Author ID 11132105](https://garuda.kemdiktisaintek.go.id/author/view/11132105)

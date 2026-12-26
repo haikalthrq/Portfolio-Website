@@ -89,7 +89,7 @@ export default function RingkasCitationProof({
 
         <span className="status-pill status-pill--verified">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Verified · BPS DKI Jakarta
+          Source: BPS DKI Jakarta
         </span>
       </div>
 
@@ -163,7 +163,7 @@ export default function RingkasCitationProof({
                     : 'text-[var(--ink-muted)]',
                 ].join(' ')}
               >
-                {inspecting ? 'Page 109 · 3 cited rows' : 'Page 109 · 2 claims'}
+                Page 109 · 2 claims (3 rows)
               </span>
             </>
           ) : (
@@ -224,21 +224,17 @@ export default function RingkasCitationProof({
                     data-claim={row.claimRef}
                     className={[
                       'border-b border-[var(--border)] align-middle last:border-b-0',
-                      !inspecting
-                        ? 'bg-[var(--surface)]'
-                        : isClaimOne
-                          ? 'bg-[var(--accent-soft)]'
-                          : 'bg-[var(--surface-subtle)]',
+                      inspecting
+                        ? 'bg-[var(--accent-soft)]'
+                        : 'bg-[var(--surface)]',
                     ].join(' ')}
                   >
                     <td
                       className={[
                         'px-2.5 py-2 font-medium text-[var(--ink)]',
-                        !inspecting
-                          ? ''
-                          : isClaimOne
-                            ? 'shadow-[inset_3px_0_0_var(--accent)]'
-                            : 'shadow-[inset_3px_0_0_var(--ink)]',
+                        inspecting
+                          ? 'shadow-[inset_3px_0_0_var(--accent)]'
+                          : '',
                       ].join(' ')}
                     >
                       <span className="block leading-snug">{row.segment}</span>
@@ -253,7 +249,7 @@ export default function RingkasCitationProof({
                             'inline-flex items-center rounded-[var(--radius-sm)] border bg-[var(--surface)] px-1.5 py-0.5 font-semibold',
                             isClaimOne
                               ? 'border-[var(--accent)] text-[var(--status-verified)]'
-                              : 'border-dashed border-[var(--ink)] text-[var(--ink)]',
+                              : 'border-dashed border-[var(--accent)] text-[var(--accent)]',
                           ].join(' ')}
                         >
                           {row.claimLabel}

@@ -5,14 +5,15 @@ title: "RINGKAS — Citation-First BPS RAG"
 question: "When should an AI refuse to answer?"
 summary: "Independent citation-grounded retrieval system over 109 official BPS publications (ID/EN) and the national BPS Web API, built around primary-source cell citations and explicit refusal."
 period: "Apr 2026 – Present"
-context: "Independent Applied AI Product"
+context: "Independent Applied AI Product · Launched late 2026"
 category: "flagship"
 accessLevel: "public_examples_login_for_free_query"
-accessNote: "Verified examples are publicly accessible at ringkasdata.com; free-form queries require login."
+accessNote: "Verified examples are publicly readable at ringkasdata.com; free-form queries require login. Public ringkas-showcase docs sync with the latest CV benchmark figures is scheduled post-launch."
 disclaimer: "Independent project using public BPS data. Not an official BPS portal."
 role:
-  - "Product architecture, corpus scope & acceptance specifications"
-  - "Controlled parsing, retrieval & embedding benchmarking, live black-box QA & release gates"
+  - "Product architecture, corpus scope, data contracts & acceptance specifications"
+  - "Controlled parsing, atomic-facts tabular, and gated embedding benchmarking"
+  - "Daily live black-box QA (187/189 issues closed across 255 merged PRs in first 3 months), diff review & release gates"
 links:
   live: "https://ringkasdata.com"
   showcase: "https://github.com/haikalthrq/ringkas-showcase"
@@ -26,20 +27,188 @@ metrics:
     label: "Verified exact cell-value match (top parser pipeline)"
     value: "98.5%"
     sampleSize: 339
-    sampleUnit: "verified cells (334/339 exact, from 807-cell independent ground truth)"
+    sampleUnit: "verified cells (334/339 exact, audited subset of 807-cell independent ground truth)"
     scope: "4 PDF table-extraction families incl. Docling via Python/PyMuPDF (1.000 detection F1; 266 s warm median per document)"
     method: "Controlled PDF parser audit"
     sourceUrl: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
-    limitation: "Measures PDF table-extraction fidelity, not end-to-end chatbot answer accuracy. Public showcase docs sync scheduled post-launch."
+    limitation: "Measures PDF table-extraction fidelity only, not end-to-end chatbot answer accuracy. Public showcase docs sync is scheduled post-launch."
   - id: "atomic_facts_exact_answers"
     label: "Atomic-facts verified exact answers"
     value: "22/22"
     sampleSize: 43
-    sampleUnit: "controlled benchmark cases (28 table, 15 narrative)"
-    scope: "Atomic-facts pipeline with frozen BGE-M3 control and reranking/generation disabled (0 false positives; 6/6 ambiguous-table abstentions; 0.857 Cell Table Hit@5 vs 0.750 hybrid)"
+    sampleUnit: "controlled benchmark cases (28 table [22 exact + 6 ambiguous abstentions], 15 narrative)"
+    scope: "Atomic-facts tabular path with frozen BGE-M3 control and reranking/generation disabled (0 false positives, 6/6 ambiguous abstentions, 0.857 Cell Table Hit@5 vs 0.750 hybrid baseline)"
     method: "Controlled tabular & retrieval benchmark"
     sourceUrl: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
-    limitation: "Evaluated on a controlled 43-case suite with generation disabled; does not generalize as an open-domain chatbot accuracy claim."
+    limitation: "Controlled 43-case suite with generation disabled; does not generalize as an open-domain chatbot accuracy claim."
+  - id: "embedding_gemma2_cpu_gate"
+    label: "Gated EmbeddingGemma-2 CPU latency"
+    value: "1,296 ms"
+    sampleSize: null
+    sampleUnit: "query p95 latency at concurrency 4"
+    benchmarkCondition:
+      kind: "latency_gate"
+      workload: "Qdrant dense-only query p95 at concurrency 4 on CPU (0.606 dense-only Recall@10)"
+      threshold: "<= 3,000 ms CPU gate (frozen control BGE-M3 rejected at 3,752 ms)"
+    scope: "Dense-only Qdrant CPU latency gate comparing EmbeddingGemma-2 against frozen BGE-M3 control (0.606 dense-only Recall@10)"
+    method: "Gated Qdrant dense embedding latency benchmark"
+    sourceUrl: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
+    limitation: "Measures CPU dense-only retrieval latency and Recall@10 gate only; does not include reranker or end-to-end LLM generation latency."
 ---
 
-Foundation schema stub validated during Sesi 1. The full RINGKAS case study writeup—including gated `EmbeddingGemma-2` selection and closed defects `#483` and `#491`—is scheduled for Sesi 3A.
+import { Image } from 'astro:assets';
+import RingkasCitationProof from '../../components/RingkasCitationProof';
+import RingkasArchitectureDiagram from '../../components/RingkasArchitectureDiagram.astro';
+import RingkasDefect483Diagram from '../../components/RingkasDefect483Diagram.astro';
+import ringkasVerifiedImg from '../../assets/projects/ringkas-verified-citation.png';
+
+## 1. Overview & Question
+
+**Guiding question:** *When should an AI refuse to answer?*
+
+Official statistical publications from Indonesia's Badan Pusat Statistik (BPS) leave almost zero margin for plausible-sounding approximations. A response that confuses a total indicator with a per-capita figure, mixes constant-price (ADHK) and current-price (ADHB) bases, or misreads a `×1,000` table unit can still read fluently while communicating the wrong fact.
+
+RINGKAS is an independent retrieval and verification product built over **109 official BPS publications (Indonesian and English)** alongside the **national BPS Web API**. Instead of generating fluent prose first and attaching loose document links afterward, RINGKAS binds factual claims to primary-source page numbers and table cells—and refuses or asks for clarification when scope, period, or denominator evidence is missing.
+
+<div class="case-wide grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+  <div class="min-w-0 lg:col-span-5">
+    <RingkasCitationProof client:load />
+  </div>
+  <div class="min-w-0 lg:col-span-7">
+    <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+      <div class="bg-[#0F1722] p-1">
+        <Image
+          src={ringkasVerifiedImg}
+          alt="RINGKAS verified citation interface in Indonesian answering a DKI Jakarta May 2026 Open Unemployment Rate (TPT) query. The summary text mentions 5.79% overall, 6.43% male, 4.85% female, and 8.06% SMK graduates; the two visible verified claim cards cite 5.79% overall (Claim 1) and 6.43% male / 4.85% female (Claim 2) from Berita Resmi Statistik Provinsi DKI Jakarta, August 2026, page 109."
+          width={1024}
+          height={640}
+          widths={[480, 768, 1024]}
+          sizes="(max-width: 1023px) calc(100vw - 2rem), 52vw"
+          loading="eager"
+          decoding="async"
+          class="block h-auto w-full rounded-[calc(var(--radius-lg)-5px)]"
+        />
+      </div>
+      <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5">
+        <strong class="font-medium text-[var(--ink)]">Primary production screenshot (Indonesian):</strong>{' '}
+        Stored verified example from <code>ringkasdata.com</code> (accessed 20 December 2026). Visible Claim 1 and Claim 2 cards trace directly to BPS DKI Jakarta BRS August 2026, page 109. Earlier marketing snapshots showing a lower publication count are intentionally omitted here in favor of the current 109-publication corpus record.
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+## 2. Problem & Constraints
+
+General-purpose RAG pipelines break on official statistical corpora in three recurring ways:
+
+- **Complex PDF table geometry:** Multi-level column headers, merged rows, footnote unit multipliers (such as *in thousands* or *in billion Rupiah*), and bilingual Indonesian/English releases cause naive text splitters to detach numbers from their labels.
+- **Semantic near-misses between indicators:** Two statistical series often share almost identical titles while measuring completely different denominators—for example, total PDRB growth versus per-capita PDRB growth, or constant-price (`ADHK`) versus current-price (`ADHB`) valuations.
+- **CPU latency & serving constraints:** Heavy document-layout parsers take minutes per PDF, and large multilingual embedding models can breach interactive CPU latency budgets. Both offline extraction fidelity and online query latency must be gated separately.
+
+## 3. My Role & Ownership
+
+I developed RINGKAS using a transparent **Specification-Driven & Verification-First Engineering** workflow (documented publicly in [ai-workflow.md](https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/ai-workflow.md)):
+
+- **Human ownership:** I own the product architecture, corpus inclusion policy, data contracts, acceptance specifications, diff reviews, debugging decisions, live black-box QA against primary BPS publications, and every release gate.
+- **AI-assisted execution:** Coding agents assist with implementation drafting and bounded refactors strictly inside written specifications and automated tests—never substituting for human verification of statistical correctness.
+- **Sustained QA cadence:** Across the first three months of development, daily double-reproduction black-box QA closed **`187/189` issues** across **`255` merged PRs**, continuing through defects `#489`–`#493` resolved via PR `#495`–`#497`.
+
+<div class="case-callout case-callout--caution">
+  <p>
+    <strong>Docs synchronization note:</strong> Per owner decision, this portfolio presents the latest CV-verified canonical benchmark numbers (<code>109</code> official BPS publications, <code>807-cell</code> parser audit, <code>43-case</code> atomic-facts benchmark, and <code>EmbeddingGemma-2</code> CPU gate). Updating the public <code>ringkas-showcase</code> markdown docs (<code>docs/evaluation.md</code> &amp; <code>docs/qa-log.md</code>) to match this snapshot is scheduled post-launch.
+  </p>
+</div>
+
+## 4. Architecture & Engineering Decisions
+
+A core architectural invariant in RINGKAS is **separating offline PDF ingestion from online query serving**, coupled with deterministic checks before any numeric claim or chart is rendered to the user.
+
+<RingkasArchitectureDiagram />
+
+### Step-by-Step Query & Ingestion Walkthrough
+
+1. **Offline PDF ingestion (batch):** All 109 official BPS publications (ID/EN) are parsed *offline* using the selected Docling + PyMuPDF pipeline (`266 s` warm median per document). Parsed tables are decomposed into atomic facts with preserved row/column headers, unit metadata, and page provenance, then indexed into Qdrant using `EmbeddingGemma-2`.
+2. **Scope & period clarification (online):** Incoming user queries are inspected for missing geographic scope, reference period, or price basis (`ADHK` vs `ADHB`) before committing to a numeric answer.
+3. **Dual evidence retrieval:** Verified requests query the national **BPS Web API** for live structured series and the **Qdrant PDF archive** for publication tables and narrative context.
+4. **Deterministic unit & scope guard:** Candidate records pass explicit variable-ID, denominator, price-basis, and unit-compatibility guards.
+5. **Grounded answer or explicit refusal:** Only claims passing provenance checks render with page-and-cell citations. Ambiguous, conflicting, or out-of-scope requests trigger clarification or explicit refusal.
+
+### Key Engineering Trade-Offs
+
+- **Offline parsing cost vs. cell fidelity:** Running Docling + PyMuPDF at `266 s` warm median per document is unacceptable inside a user request loop, yet ideal in an offline ingestion lane where table detection F1 reaches `1.000` and exact cell-value match hits `98.5%` (`334/339`).
+- **Atomic facts vs. prose chunking:** Indexing table cells alongside structured headers outperformed hybrid prose retrieval on table lookups (`0.857` vs `0.750` Cell Table Hit@5) while enabling deterministic abstention on ambiguous tables (`6/6`).
+- **Production CPU gate vs. frozen control model:** `BGE-M3` served as a strong frozen benchmark control, but at `3,752 ms` query p95 (`concurrency 4`, CPU) it violated the `<= 3,000 ms` latency budget. Selecting `EmbeddingGemma-2` (`1,296 ms` p95, `0.606` dense-only Recall@10) kept CPU serving responsive without silently weakening latency limits.
+
+## 5. Evaluation, Defects & Limitations
+
+### Controlled Benchmarks (No Uncontextualized Metrics)
+
+The three benchmark suites in the header above deliberately isolate separate layers of the stack so a single score is never overstated:
+
+- **PDF table-extraction audit (`98.5%`):** Evaluated 4 parser families (including Docling via Python/PyMuPDF) against an **`807-cell` independent ground truth**. The top pipeline achieved `1.000` detection F1 and **`334/339` (`98.5%`) verified exact cell-value match** at `266 s` warm median per document. *Critical distinction:* this measures parser fidelity, **not** end-to-end chatbot answer accuracy.
+- **Atomic-facts tabular & retrieval benchmark (`22/22`):** Evaluated **`43` controlled cases** (`28` table cases comprising `22` exact lookups and `6` ambiguous-table cases, plus `15` narrative cases) with frozen `BGE-M3` control and reranking/generation disabled. The atomic-facts path returned **`22/22` exact answers**, **`0` false positives**, **`6/6` ambiguous-table abstentions**, and **`0.857` Cell Table Hit@5** (vs `0.750` hybrid baseline).
+- **Gated Qdrant dense embedding selection (`1,296 ms`):** Tested dense-only query `p95` latency at concurrency `4` on CPU against a strict **`<= 3,000 ms` gate**. `EmbeddingGemma-2` passed at **`1,296 ms`** (`0.606` dense-only Recall@10), while frozen control `BGE-M3` was rejected at **`3,752 ms`**. Reranker and end-to-end LLM generation latency are outside this gate.
+
+### Real Closed Live-QA Defect #483 — Multi-Unit Chart Mixing
+
+During live black-box QA, certain multi-variable responses attempted to plot incompatible units—calendar year values, Rupiah amounts, and index points—on a single shared Y-axis. That visually flattened smaller-magnitude series and treated the calendar year itself as a quantitative bar.
+
+<RingkasDefect483Diagram />
+
+**Fix & verification:** Chart generation now enforces strict unit compatibility per Y-axis, treats calendar years strictly as X-axis dimensions, splits incompatible series into separate unit-homogeneous charts, and deterministically rejects mixed-axis plots when units cannot be reconciled.
+
+### Real Closed Live-QA Defect #491 — Metric Semantic Confusion
+
+**Status:** Closed & Live-Verified on `RINGKAS-2.0` (`PR #495`, commit `cb8f33727712`).
+
+In BPS regional-accounts queries for DKI Jakarta, **total PDRB** (`var=286`) and **per-capita PDRB** (`var=288`) share closely overlapping terminology. Without strict denominator checks, a query asking for total economic growth risked returning a per-capita figure—or presenting growth without stating whether it used constant prices (`ADHK`) or current prices (`ADHB`).
+
+<div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="Defect 491 semantic guard summary">
+  <table class="min-w-[34rem]">
+    <caption>Defect #491 — Bidirectional Scope-Denominator &amp; Price-Basis Guard (RINGKAS-2.0 PR #495)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Failure Vector</th>
+        <th scope="col">Primary BPS Distinction</th>
+        <th scope="col">Deterministic Guard Implemented</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Total vs. Per-Capita swap</strong></td>
+        <td><code>var=286</code> (Total PDRB) vs <code>var=288</code> (Per-Capita PDRB)</td>
+        <td>Bidirectional scope-denominator guard rejects cross-substituting total and per-capita series in either direction.</td>
+      </tr>
+      <tr>
+        <td><strong>Missing price basis</strong></td>
+        <td><code>ADHK</code> (constant prices) vs <code>ADHB</code> (current prices)</td>
+        <td>Canonical price-basis extractor checks request &amp; variable metadata; prompts explicit clarification when price basis is omitted.</td>
+      </tr>
+      <tr>
+        <td><strong>Live-QA verification</strong></td>
+        <td>Verified against BPS DKI Jakarta primary series</td>
+        <td>Closed and live-verified on <code>RINGKAS-2.0</code> (<code>PR #495</code> / <code>cb8f33727712</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Key Limitations
+
+- **Login wall on free-form queries:** Public visitors can inspect stored verified examples without an account, while open-ended queries require login to manage compute and abuse limits.
+- **Independent scope:** RINGKAS relies on public BPS publications and APIs; coverage is bounded by the ingested 109-publication archive and upstream BPS Web API availability.
+- **Non-end-to-end benchmark slices:** None of the three reported benchmarks should be collapsed into a single headline "chatbot accuracy" percentage.
+
+<div class="case-callout case-callout--soft">
+  <p>
+    <strong>Strict separation from academic thesis (<code>RAG-Thesis</code>):</strong> RINGKAS production benchmarks (109 official BPS PDFs, Docling/PyMuPDF, Qdrant, <code>EmbeddingGemma-2</code> / frozen <code>BGE-M3</code>) are <strong>never mixed</strong> with my undergraduate thesis experiments (30 QA pairs, 416 annotations, Qwen3 embeddings, ChromaDB). Read the separate research writeup in <a href="/work/rag-thesis">RAG-Thesis: Analysis of Chunking Methods on RAG Performance →</a>.
+  </p>
+</div>
+
+## 6. Resources & Verification Links
+
+- **Live verified examples:** [ringkasdata.com](https://ringkasdata.com) *(verified examples public; free-form queries require login)*
+- **Public showcase repository:** [github.com/haikalthrq/ringkas-showcase](https://github.com/haikalthrq/ringkas-showcase)
+- **Evaluation documentation:** [docs/evaluation.md](https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md) *(post-launch CV sync scheduled)*
+- **QA log:** [docs/qa-log.md](https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/qa-log.md)
+- **Specification-driven workflow:** [docs/ai-workflow.md](https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/ai-workflow.md)

@@ -1,0 +1,199 @@
+---
+/**
+ * Static accessible inline SVG architecture diagram for RINGKAS.
+ * Explicitly separates offline PDF ingestion (Docling / PyMuPDF) from online query serving.
+ */
+---
+
+<figure class="case-wide overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
+    <span class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink)]">
+      RINGKAS Query Routing &amp; Offline Ingestion
+    </span>
+    <span class="status-pill status-pill--verified">
+      Offline vs Online Separated
+    </span>
+  </div>
+
+  <div class="editorial-table-wrap p-4 sm:p-5" tabindex="0" role="region" aria-label="RINGKAS architecture diagram">
+    <svg
+      viewBox="0 0 920 334"
+      width="920"
+      height="334"
+      role="img"
+      aria-labelledby="ringkas-arch-title ringkas-arch-desc"
+      class="block h-auto w-full min-w-[680px]"
+    >
+      <title id="ringkas-arch-title">
+        RINGKAS query routing and offline PDF ingestion architecture
+      </title>
+      <desc id="ringkas-arch-desc">
+        Two separated lanes. Online Query Serving routes a User Query through Scope and Period Clarification, retrieves evidence from BPS Web API and Qdrant over the Docling-parsed PDF archive, passes through a Deterministic Unit and Scope Guard, and outputs either a Grounded Answer with Citation or an Explicit Refusal. Offline PDF Ingestion processes 109 official BPS publications (ID/EN) via Docling and PyMuPDF into structured tables and atomic facts indexed in Qdrant with EmbeddingGemma-2.
+      </desc>
+
+      <defs>
+        <marker
+          id="arch-arrow-ink"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4F5D57" />
+        </marker>
+        <marker
+          id="arch-arrow-accent"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#145846" />
+        </marker>
+        <marker
+          id="arch-arrow-caution"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#9A4D1A" />
+        </marker>
+      </defs>
+
+      <!-- Online Query Serving Lane -->
+      <rect
+        x="12"
+        y="12"
+        width="896"
+        height="182"
+        rx="8"
+        fill="#FAFAF7"
+        stroke="#B7C2BC"
+        stroke-width="1.25"
+      />
+      <text
+        x="28"
+        y="36"
+        fill="#145846"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="11.5"
+        font-weight="600"
+        letter-spacing="0.04em"
+      >
+        ONLINE QUERY SERVING (PER REQUEST)
+      </text>
+
+      <!-- Node 1: User Query -->
+      <rect x="28" y="64" width="122" height="74" rx="6" fill="#FFFFFF" stroke="#5D6E67" stroke-width="1.25" />
+      <text x="89" y="96" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="600">User Query</text>
+      <text x="89" y="116" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10.5">ID / EN request</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <line x1="150" y1="101" x2="178" y2="101" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#arch-arrow-ink)" />
+
+      <!-- Node 2: Scope/Period Clarification -->
+      <rect x="180" y="64" width="150" height="74" rx="6" fill="#FFFFFF" stroke="#5D6E67" stroke-width="1.25" />
+      <text x="255" y="92" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600">Scope &amp; Period</text>
+      <text x="255" y="109" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="13" font-weight="600">Clarification</text>
+      <text x="255" y="126" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">region · year · basis</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <line x1="330" y1="101" x2="354" y2="101" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#arch-arrow-ink)" />
+
+      <!-- Node 3: Hybrid Retrieval -->
+      <rect x="356" y="48" width="184" height="106" rx="6" fill="#FFFFFF" stroke="#145846" stroke-width="1.5" />
+      <text x="448" y="73" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">DUAL EVIDENCE SOURCES</text>
+      <line x1="370" y1="83" x2="526" y2="83" stroke="#DCE2DE" stroke-width="1" />
+      <text x="448" y="103" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">BPS Web API (National)</text>
+      <text x="448" y="122" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Qdrant PDF Archive</text>
+      <text x="448" y="141" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9">EmbeddingGemma-2 · atomic facts</text>
+
+      <!-- Arrow 3 -> 4 -->
+      <line x1="540" y1="101" x2="564" y2="101" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#arch-arrow-ink)" />
+
+      <!-- Node 4: Deterministic Unit & Scope Guard -->
+      <rect x="566" y="60" width="144" height="82" rx="6" fill="#E6F1ED" stroke="#145846" stroke-width="1.5" />
+      <text x="638" y="88" text-anchor="middle" fill="#145846" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700">Deterministic</text>
+      <text x="638" y="105" text-anchor="middle" fill="#145846" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700">Unit &amp; Scope Guard</text>
+      <text x="638" y="126" text-anchor="middle" fill="#18231F" font-family="IBM Plex Mono, monospace" font-size="9.5">var · scale · ADHK/ADHB</text>
+
+      <!-- Branch arrows 4 -> 5a & 5b -->
+      <path d="M 710 88 L 732 88 L 732 76 L 746 76" fill="none" stroke="#145846" stroke-width="1.5" marker-end="url(#arch-arrow-accent)" />
+      <path d="M 710 116 L 732 116 L 732 142 L 746 142" fill="none" stroke="#9A4D1A" stroke-width="1.5" marker-end="url(#arch-arrow-caution)" />
+
+      <!-- Node 5a: Grounded Answer -->
+      <rect x="748" y="48" width="144" height="56" rx="6" fill="#FFFFFF" stroke="#0F6A4A" stroke-width="1.5" />
+      <text x="820" y="72" text-anchor="middle" fill="#0F6A4A" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700">Grounded Answer</text>
+      <text x="820" y="90" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">Page + cell citation</text>
+
+      <!-- Node 5b: Explicit Refusal -->
+      <rect x="748" y="116" width="144" height="56" rx="6" fill="#FFFFFF" stroke="#9A4D1A" stroke-width="1.5" />
+      <text x="820" y="140" text-anchor="middle" fill="#9A4D1A" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700">Explicit Refusal</text>
+      <text x="820" y="158" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">or clarify scope</text>
+
+      <!-- Offline PDF Ingestion Lane -->
+      <rect
+        x="12"
+        y="222"
+        width="896"
+        height="100"
+        rx="8"
+        fill="#F2F4F1"
+        stroke="#B7C2BC"
+        stroke-width="1.25"
+        stroke-dasharray="5 4"
+      />
+      <text
+        x="28"
+        y="245"
+        fill="#4F5D57"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="11.5"
+        font-weight="600"
+        letter-spacing="0.04em"
+      >
+        OFFLINE PDF INGESTION (BATCH · NOT ON REQUEST PATH)
+      </text>
+
+      <!-- Offline 1: 109 BPS PDFs -->
+      <rect x="28" y="258" width="176" height="50" rx="6" fill="#FFFFFF" stroke="#B7C2BC" stroke-width="1.25" />
+      <text x="116" y="280" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">109 Official BPS PDFs</text>
+      <text x="116" y="297" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">Indonesian &amp; English</text>
+
+      <!-- Offline Arrow 1 -> 2 -->
+      <line x1="204" y1="283" x2="232" y2="283" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#arch-arrow-ink)" />
+
+      <!-- Offline 2: Docling / PyMuPDF -->
+      <rect x="234" y="258" width="214" height="50" rx="6" fill="#FFFFFF" stroke="#B7C2BC" stroke-width="1.25" />
+      <text x="341" y="280" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Docling + PyMuPDF Pipeline</text>
+      <text x="341" y="297" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">98.5% cell match · 266 s med/doc</text>
+
+      <!-- Offline Arrow 2 -> 3 -->
+      <line x1="448" y1="283" x2="476" y2="283" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#arch-arrow-ink)" />
+
+      <!-- Offline 3: Atomic Facts & EmbeddingGemma-2 -->
+      <rect x="478" y="258" width="232" height="50" rx="6" fill="#FFFFFF" stroke="#B7C2BC" stroke-width="1.25" />
+      <text x="594" y="280" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Atomic Facts &amp; Dense Vectors</text>
+      <text x="594" y="297" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">Indexed into Qdrant (CPU-gated)</text>
+
+      <!-- Dashed link up from Offline 3 to Online Qdrant box -->
+      <path d="M 594 258 L 594 208 L 448 208 L 448 157" fill="none" stroke="#145846" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arch-arrow-accent)" />
+      <rect x="466" y="198" width="110" height="18" rx="3" fill="#FAFAF7" />
+      <text x="521" y="210" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+        pre-indexed archive
+      </text>
+    </svg>
+  </div>
+
+  <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+    <strong class="font-medium text-[var(--ink)]">Architectural separation:</strong>{' '}
+    Heavy PDF table parsing via Docling and PyMuPDF (266 s warm median per document) executes strictly <em>offline</em> during batch ingestion, never on live user requests. Online query serving hits only pre-indexed Qdrant collections (EmbeddingGemma-2, 1,296 ms p95 @ concurrency 4) and the BPS Web API behind deterministic unit, variable, and scope guards.
+  </figcaption>
+</figure>

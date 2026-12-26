@@ -1,0 +1,148 @@
+---
+/**
+ * Reconstructed Before / After diagram illustrating real closed live-QA defect #483:
+ * Multi-unit chart mixing (incompatible units plotted on one Y-axis vs unit-separated series).
+ */
+---
+
+<figure class="case-wide overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
+    <span class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink)]">
+      Defect #483 · Multi-Unit Chart Mixing
+    </span>
+    <span class="status-pill status-pill--caution">
+      Reconstructed defect diagram illustrating #483
+    </span>
+  </div>
+
+  <div class="p-4 sm:p-5">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <!-- BEFORE panel -->
+      <div class="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[#FAF5F0] p-3.5">
+        <p class="m-0 mb-2 flex items-center justify-between gap-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--status-caution)]">
+          <span>BEFORE · Mixed Single Y-Axis</span>
+          <span class="rounded-[var(--radius-sm)] border border-[var(--status-caution)]/40 bg-[#FFFFFF] px-1.5 py-0.5 text-[11px]">
+            Rejected
+          </span>
+        </p>
+
+        <svg
+          viewBox="0 0 360 190"
+          width="360"
+          height="190"
+          role="img"
+          aria-labelledby="d483-before-title d483-before-desc"
+          class="block h-auto w-full"
+        >
+          <title id="d483-before-title">Before fix: incompatible units mixed on a single Y-axis</title>
+          <desc id="d483-before-desc">
+            Reconstructed illustration of defect #483 where a year value (2025), an index value (112.4 points), and a Rupiah monetary value (Rp 14,500) are placed onto one shared Y-axis scale from 0 to 15,000, visually flattening the index and treating the calendar year as a quantitative bar.
+          </desc>
+
+          <!-- Background plot box -->
+          <rect x="46" y="16" width="298" height="122" fill="#FFFFFF" stroke="#DCE2DE" stroke-width="1" />
+
+          <!-- Gridlines -->
+          <line x1="46" y1="138" x2="344" y2="138" stroke="#5D6E67" stroke-width="1.25" />
+          <line x1="46" y1="97" x2="344" y2="97" stroke="#DCE2DE" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="46" y1="56" x2="344" y2="56" stroke="#DCE2DE" stroke-width="1" stroke-dasharray="3 3" />
+          <line x1="46" y1="16" x2="344" y2="16" stroke="#DCE2DE" stroke-width="1" stroke-dasharray="3 3" />
+
+          <!-- Y-axis ticks -->
+          <text x="40" y="142" text-anchor="end" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">0</text>
+          <text x="40" y="101" text-anchor="end" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">5k</text>
+          <text x="40" y="60" text-anchor="end" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">10k</text>
+          <text x="40" y="20" text-anchor="end" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">15k</text>
+
+          <!-- Bar 1: Year 2025 (height ~16px) -->
+          <rect x="74" y="121" width="44" height="17" rx="2" fill="#C97A4A" />
+          <text x="96" y="115" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">2,025</text>
+          <text x="96" y="154" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="10.5" font-weight="600">Year</text>
+          <text x="96" y="167" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9">(calendar)</text>
+
+          <!-- Bar 2: Rupiah 14,500 (height proportional inside plot box with label room) -->
+          <rect x="173" y="34" width="44" height="104" rx="2" fill="#9A4D1A" />
+          <text x="195" y="28" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">Rp 14.5k</text>
+          <text x="195" y="154" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="10.5" font-weight="600">Monetary</text>
+          <text x="195" y="167" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9">(Rupiah)</text>
+
+          <!-- Bar 3: Index 112.4 (crushed to ~2px) -->
+          <rect x="272" y="135" width="44" height="3" rx="1" fill="#C97A4A" />
+          <text x="294" y="128" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">112.4</text>
+          <text x="294" y="154" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="10.5" font-weight="600">Index</text>
+          <text x="294" y="167" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9">(points)</text>
+
+          <!-- Footer note -->
+          <text x="195" y="184" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            Misleading scale: 3 incompatible units share one Y-axis
+          </text>
+        </svg>
+      </div>
+
+      <!-- AFTER panel -->
+      <div class="rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[#F2F7F5] p-3.5">
+        <p class="m-0 mb-2 flex items-center justify-between gap-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--status-verified)]">
+          <span>AFTER · Unit-Compatible Guard</span>
+          <span class="rounded-[var(--radius-sm)] border border-[var(--status-verified)]/40 bg-[#FFFFFF] px-1.5 py-0.5 text-[11px]">
+            Fixed
+          </span>
+        </p>
+
+        <svg
+          viewBox="0 0 360 190"
+          width="360"
+          height="190"
+          role="img"
+          aria-labelledby="d483-after-title d483-after-desc"
+          class="block h-auto w-full"
+        >
+          <title id="d483-after-title">After fix: separated unit-compatible charts and blocked mixed-axis plotting</title>
+          <desc id="d483-after-desc">
+            Reconstructed illustration showing the fix for defect #483: calendar year is kept strictly on the X-axis as a dimension, Rupiah values plot in their own currency chart, index points plot in a separate index chart, and mixed-unit single-axis requests are rejected deterministically.
+          </desc>
+
+          <!-- Chart 1: Rupiah series -->
+          <rect x="12" y="16" width="160" height="96" rx="4" fill="#FFFFFF" stroke="#0F6A4A" stroke-width="1.25" />
+          <text x="22" y="33" fill="#0F6A4A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">Series A · Rupiah (IDR)</text>
+          <line x1="26" y1="92" x2="158" y2="92" stroke="#5D6E67" stroke-width="1" />
+          <rect x="40" y="64" width="24" height="28" rx="1.5" fill="#145846" opacity="0.65" />
+          <rect x="80" y="54" width="24" height="38" rx="1.5" fill="#145846" opacity="0.82" />
+          <rect x="120" y="45" width="24" height="47" rx="1.5" fill="#145846" />
+          <text x="52" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2023</text>
+          <text x="92" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2024</text>
+          <text x="132" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2025</text>
+
+          <!-- Chart 2: Index points series -->
+          <rect x="188" y="16" width="160" height="96" rx="4" fill="#FFFFFF" stroke="#0F6A4A" stroke-width="1.25" />
+          <text x="198" y="33" fill="#0F6A4A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">Series B · Index (pts)</text>
+          <line x1="202" y1="92" x2="334" y2="92" stroke="#5D6E67" stroke-width="1" />
+          <polyline points="222,74 268,62 314,49" fill="none" stroke="#145846" stroke-width="2" />
+          <circle cx="222" cy="74" r="3.5" fill="#145846" />
+          <circle cx="268" cy="62" r="3.5" fill="#145846" />
+          <circle cx="314" cy="49" r="3.5" fill="#145846" />
+          <text x="222" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2023</text>
+          <text x="268" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2024</text>
+          <text x="314" y="105" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.5">2025</text>
+
+          <!-- Explicit guard box -->
+          <rect x="12" y="124" width="336" height="44" rx="4" fill="#E6F1ED" stroke="#145846" stroke-width="1.25" />
+          <text x="180" y="143" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            Year stays on X-axis (dimension, never Y-axis value)
+          </text>
+          <text x="180" y="158" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="10.5">
+            Mixed-unit single-axis plots are split by unit or rejected cleanly
+          </text>
+
+          <text x="180" y="184" text-anchor="middle" fill="#0F6A4A" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+            Honest visual encoding: one compatible unit per Y-axis
+          </text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+    <strong class="font-medium text-[var(--ink)]">Reconstructed defect diagram illustrating #483 (Closed):</strong>{' '}
+    Synthetic illustrative values (not live BPS data) demonstrating why RINGKAS separates incompatible units (calendar year, Rupiah, index points) into compatible series or rejects mixed-axis plots outright.
+  </figcaption>
+</figure>

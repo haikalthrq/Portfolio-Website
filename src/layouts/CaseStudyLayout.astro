@@ -1,0 +1,331 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { ArrowLeft, ArrowRight, ExternalLink, ShieldCheck } from 'lucide-react';
+import BaseLayout from './BaseLayout.astro';
+import { ACCESS_LEVEL_LABELS, SITE } from '../lib/site';
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+
+const allEntries = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const currentIndex = allEntries.findIndex((item) => item.data.slug === data.slug);
+const prevEntry = currentIndex > 0 ? allEntries[currentIndex - 1] : null;
+const nextEntry =
+  currentIndex >= 0 && currentIndex < allEntries.length - 1
+    ? allEntries[currentIndex + 1]
+    : null;
+
+const projectNumber = String(data.order).padStart(2, '0');
+const accessLabel = ACCESS_LEVEL_LABELS[data.accessLevel];
+const isVerifiedAccess =
+  data.accessLevel === 'public' || data.accessLevel === 'open_source';
+
+const LINK_LABELS: Record<keyof typeof data.links, string> = {
+  live:
+    data.accessLevel === 'personal_portfolio_demo'
+      ? 'Live demo'
+      : 'Live examples',
+  showcase: 'Public showcase',
+  repo: 'Repository',
+  evaluation: 'Evaluation docs',
+  qaLog: 'QA log',
+  aiWorkflow: 'AI workflow',
+};
+
+const resourceLinks = (
+  Object.entries(data.links) as Array<
+    [keyof typeof data.links, string | undefined]
+  >
+).filter((pair): pair is [keyof typeof data.links, string] => Boolean(pair[1]));
+
+const CONDITION_KIND_LABELS: Record<string, string> = {
+  latency_gate: 'Latency gate',
+  throughput_gate: 'Throughput gate',
+  resource_budget: 'Resource budget',
+  protocol_gate: 'Protocol gate',
+};
+---
+
+<BaseLayout
+  title={`${data.title} — ${SITE.name}`}
+  description={data.summary}
+  canonicalPath={`/work/${data.slug}`}
+  ogType="article"
+>
+  <article class="container-editorial py-10 sm:py-12 lg:py-14">
+    <!-- Top back navigation -->
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <a
+        href="/#work"
+        class="interactive-link gap-1.5 font-mono-meta text-[length:var(--text-xs)] font-medium text-[var(--ink-muted)] no-underline hover:text-[var(--accent)] hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>Back to Selected Work</span>
+      </a>
+    </nav>
+
+    <!-- Case Study Editorial Header -->
+    <header class="border-b border-[var(--border)] pb-8 sm:pb-10">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-meta text-[length:var(--text-xs)] leading-snug">
+        <span class="font-semibold text-[var(--accent)]">{projectNumber}</span>
+        <span class="text-[var(--ink-muted)]">{data.period}</span>
+        <span class="text-[var(--ink-muted)]">{data.context}</span>
+      </div>
+
+      <h1 class="mt-3 max-w-[26ch]">
+        {data.title}
+      </h1>
+
+      <p class="mt-3 mb-0 max-w-[58ch] font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] italic leading-[1.45] text-[var(--ink-muted)] sm:text-[1.375rem]">
+        &ldquo;{data.question}&rdquo;
+      </p>
+
+      <p class="measure mt-4 mb-0 text-[length:var(--text-base)] leading-[1.6] text-[var(--ink)]">
+        {data.summary}
+      </p>
+
+      <!-- Access Level & Disclaimer Banner -->
+      <div
+        role="note"
+        aria-label="Access level and project disclaimer"
+        class="mt-6 rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface-subtle)] p-4 sm:p-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            class:list={[
+              'status-pill',
+              isVerifiedAccess ? 'status-pill--verified' : 'status-pill--caution',
+            ]}
+          >
+            {isVerifiedAccess && (
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{accessLabel}</span>
+          </span>
+          <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+            Last verified: <time datetime={data.lastVerified}>{data.lastVerified}</time>
+          </span>
+        </div>
+
+        {(data.accessNote || data.disclaimer) && (
+          <div class="mt-3 space-y-1.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+            {data.disclaimer && (
+              <p class="m-0">
+                <strong class="font-semibold text-[var(--ink)]">Disclaimer:</strong>{' '}
+                {data.disclaimer}
+              </p>
+            )}
+            {data.accessNote && (
+              <p class="m-0">
+                <strong class="font-semibold text-[var(--ink)]">Access:</strong>{' '}
+                {data.accessNote}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <!-- My Role Summary & Verified Resource Links Bar -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section
+          aria-labelledby="header-role-heading"
+          class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-7"
+        >
+          <h2
+            id="header-role-heading"
+            class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink-muted)]"
+          >
+            My Role &amp; Ownership
+          </h2>
+          <ul class="m-0 mt-2.5 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)]">
+            {data.role.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          aria-labelledby="header-links-heading"
+          class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4 lg:col-span-5"
+        >
+          <h2
+            id="header-links-heading"
+            class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink-muted)]"
+          >
+            Verified Resources
+          </h2>
+          <ul class="m-0 mt-2.5 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
+            {resourceLinks.map(([key, href]) => (
+              <li>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="interactive-link gap-1 text-[length:var(--text-sm)] font-semibold underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  <span>{LINK_LABELS[key]}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </header>
+
+    <!-- Validated Metrics Section (rendered directly from Zod-validated frontmatter) -->
+    <section
+      aria-labelledby="validated-metrics-heading"
+      class="border-b border-[var(--border)] py-8 sm:py-10"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+            Schema-Validated Evaluation Summary
+          </p>
+          <h2 id="validated-metrics-heading" class="mt-1.5 text-[length:var(--text-h3)]">
+            Metrics, Conditions &amp; Explicit Limits
+          </h2>
+        </div>
+        <p class="m-0 max-w-[44ch] text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+          Every figure below carries its sample size or benchmark gate, evaluation method, scope, source link, and methodological limitation.
+        </p>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {data.metrics.map((metric) => (
+          <div class="flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5">
+            <p class="m-0 font-mono-meta text-[1.5rem] font-semibold leading-tight text-[var(--ink)]">
+              {metric.value}
+            </p>
+            <h3 class="mt-1.5 font-[family-name:var(--font-sans)] text-[length:var(--text-sm)] font-semibold leading-snug text-[var(--ink)]">
+              {metric.label}
+            </h3>
+
+            <dl class="m-0 mt-3 space-y-2 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+              {metric.sampleSize !== null ? (
+                <div>
+                  <dt class="inline font-mono-meta font-semibold text-[var(--ink)]">Sample: </dt>
+                  <dd class="inline m-0">
+                    <span class="font-mono-meta font-medium text-[var(--ink)]">
+                      {metric.sampleSize.toLocaleString('en-US')}
+                    </span>{' '}
+                    {metric.sampleUnit}
+                  </dd>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <dt class="inline font-mono-meta font-semibold text-[var(--ink)]">
+                      {CONDITION_KIND_LABELS[metric.benchmarkCondition.kind] ?? 'Gate'}:{' '}
+                    </dt>
+                    <dd class="inline m-0">{metric.benchmarkCondition.workload}</dd>
+                  </div>
+                  <div>
+                    <dt class="inline font-mono-meta font-semibold text-[var(--ink)]">Threshold: </dt>
+                    <dd class="inline m-0 font-mono-meta text-[var(--ink)]">
+                      {metric.benchmarkCondition.threshold}
+                    </dd>
+                  </div>
+                </>
+              )}
+
+              <div>
+                <dt class="inline font-mono-meta font-semibold text-[var(--ink)]">Method: </dt>
+                <dd class="inline m-0">{metric.method}</dd>
+              </div>
+
+              <div>
+                <dt class="inline font-mono-meta font-semibold text-[var(--ink)]">Scope: </dt>
+                <dd class="inline m-0">{metric.scope}</dd>
+              </div>
+            </dl>
+
+            <div class="mt-auto pt-4">
+              <p class="m-0 border-t border-[var(--border)] pt-3 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+                <strong class="font-semibold text-[var(--status-caution)]">Limit:</strong>{' '}
+                {metric.limitation}
+              </p>
+              <div class="mt-2">
+                <a
+                  href={metric.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="interactive-link gap-1 font-mono-meta text-[length:var(--text-xs)] font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  <span>Source evidence</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Long-Form MDX Case Study Content -->
+    <div class="case-prose py-10 sm:py-12">
+      <slot />
+    </div>
+
+    <!-- Bottom Navigation across currently built case studies -->
+    <nav
+      aria-label="Case study navigation"
+      class="border-t border-[var(--border)] pt-8"
+    >
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {prevEntry ? (
+          <a
+            href={`/work/${prevEntry.data.slug}`}
+            class="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 no-underline transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40"
+          >
+            <span class="inline-flex items-center gap-1.5 font-mono-meta text-[length:var(--text-xs)] font-medium text-[var(--ink-muted)] group-hover:text-[var(--accent)]">
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Previous case study</span>
+            </span>
+            <span class="mt-2 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+              {String(prevEntry.data.order).padStart(2, '0')} · {prevEntry.data.title}
+            </span>
+          </a>
+        ) : (
+          <div class="hidden sm:block" aria-hidden="true"></div>
+        )}
+
+        {nextEntry ? (
+          <a
+            href={`/work/${nextEntry.data.slug}`}
+            class="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-4 text-left no-underline transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 sm:items-end sm:text-right"
+          >
+            <span class="inline-flex items-center gap-1.5 font-mono-meta text-[length:var(--text-xs)] font-medium text-[var(--ink-muted)] group-hover:text-[var(--accent)]">
+              <span>Next case study</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </span>
+            <span class="mt-2 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
+              {String(nextEntry.data.order).padStart(2, '0')} · {nextEntry.data.title}
+            </span>
+          </a>
+        ) : (
+          <div class="hidden sm:block" aria-hidden="true"></div>
+        )}
+      </div>
+
+      <div class="mt-6">
+        <a
+          href="/#work"
+          class="interactive-link gap-1.5 font-mono-meta text-[length:var(--text-xs)] font-medium text-[var(--ink-muted)] no-underline hover:text-[var(--accent)] hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Back to Selected Work</span>
+        </a>
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
