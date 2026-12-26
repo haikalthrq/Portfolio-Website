@@ -1,0 +1,203 @@
+---
+/**
+ * Static accessible inline SVG telemetry & privacy boundary diagram for OpenBill.
+ * Pure Python 3.10+ stdlib + incremental SQLite cache + zero-build vanilla ES modules/SVG.
+ */
+---
+
+<figure class="case-wide overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
+    <span class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink)]">
+      OpenBill Multi-Node Telemetry &amp; Privacy Boundary
+    </span>
+    <span class="status-pill status-pill--verified">
+      Counts Only · Zero Secret Scraping
+    </span>
+  </div>
+
+  <div class="editorial-table-wrap p-4 sm:p-5" tabindex="0" role="region" aria-label="OpenBill privacy flow diagram">
+    <svg
+      viewBox="0 0 940 286"
+      width="940"
+      height="286"
+      role="img"
+      aria-labelledby="openbill-flow-title openbill-flow-desc"
+      class="block h-auto w-full min-w-[700px]"
+    >
+      <title id="openbill-flow-title">
+        OpenBill multi-node PC and VPS telemetry and privacy flow diagram
+      </title>
+      <desc id="openbill-flow-desc">
+        Left-to-right data flow across a strict privacy boundary. On local PC or VPS nodes, Local Logs and a Toggleable Official CLI Quota Probe feed 5 Python stdlib Parsers that perform per-message-ID deduplication and cumulative delta calculation with reset detection. Results persist in an Incremental SQLite Cache (~30 MB RAM, under 100 ms startup). A Bearer-Protected Aggregated Push forwards numeric counts only—zero prompts, file paths, or secrets—over localhost with SSH tunnel or Tailscale to the Hub Dashboard rendered with zero-build vanilla ES modules and SVG.
+      </desc>
+
+      <defs>
+        <marker
+          id="ob-arrow-ink"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4F5D57" />
+        </marker>
+        <marker
+          id="ob-arrow-accent"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#145846" />
+        </marker>
+      </defs>
+
+      <!-- Local Node Lane (PC + VPS) -->
+      <rect
+        x="12"
+        y="12"
+        width="552"
+        height="182"
+        rx="8"
+        fill="#FAFAF7"
+        stroke="#B7C2BC"
+        stroke-width="1.25"
+      />
+      <text
+        x="28"
+        y="35"
+        fill="#145846"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="11"
+        font-weight="600"
+        letter-spacing="0.04em"
+      >
+        LOCAL NODE (PC / VPS) · PURE PYTHON 3.10+ STDLIB
+      </text>
+
+      <!-- Box 1: Local Logs & Toggleable Probe -->
+      <rect x="26" y="54" width="160" height="104" rx="6" fill="#FFFFFF" stroke="#5D6E67" stroke-width="1.25" />
+      <text x="106" y="79" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Local Logs</text>
+      <text x="106" y="96" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">5 agent log formats</text>
+      <line x1="40" y1="108" x2="172" y2="108" stroke="#DCE2DE" stroke-width="1" />
+      <text x="106" y="126" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="11.5" font-weight="600">Official CLI Quota Probe</text>
+      <text x="106" y="143" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">5-min cache · toggleable OFF</text>
+
+      <!-- Arrow 1 -> 2 -->
+      <line x1="186" y1="106" x2="210" y2="106" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#ob-arrow-ink)" />
+
+      <!-- Box 2: Parsers -->
+      <rect x="212" y="54" width="166" height="104" rx="6" fill="#FFFFFF" stroke="#145846" stroke-width="1.5" />
+      <text x="295" y="76" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">DEDUP &amp; DELTA PARSERS</text>
+      <line x1="224" y1="86" x2="366" y2="86" stroke="#DCE2DE" stroke-width="1" />
+      <text x="295" y="106" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="600">Message-ID Dedup</text>
+      <text x="295" y="125" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="600">Cumulative Delta + Reset</text>
+      <text x="295" y="144" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9">drops prompt/chat payloads</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <line x1="378" y1="106" x2="402" y2="106" stroke="#4F5D57" stroke-width="1.5" marker-end="url(#ob-arrow-ink)" />
+
+      <!-- Box 3: Incremental SQLite Cache -->
+      <rect x="404" y="54" width="144" height="104" rx="6" fill="#FFFFFF" stroke="#5D6E67" stroke-width="1.25" />
+      <text x="476" y="79" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Incremental</text>
+      <text x="476" y="96" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">SQLite Cache</text>
+      <line x1="416" y1="108" x2="536" y2="108" stroke="#DCE2DE" stroke-width="1" />
+      <text x="476" y="126" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">mtime + size keyed</text>
+      <text x="476" y="143" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">~30 MB · &lt;100 ms</text>
+
+      <!-- Dashed Privacy Boundary Divider -->
+      <line x1="582" y1="14" x2="582" y2="188" stroke="#9A4D1A" stroke-width="1.5" stroke-dasharray="5 4" />
+      <rect x="514" y="186" width="136" height="19" rx="3" fill="#FFFFFF" stroke="#9A4D1A" stroke-width="1" />
+      <text x="582" y="199" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="8.75" font-weight="600">
+        PRIVACY BOUNDARY
+      </text>
+
+      <!-- Arrow 3 -> 4 crossing boundary -->
+      <line x1="548" y1="106" x2="598" y2="106" stroke="#145846" stroke-width="1.75" marker-end="url(#ob-arrow-accent)" />
+
+      <!-- Transport / Hub Lane -->
+      <rect
+        x="600"
+        y="12"
+        width="328"
+        height="182"
+        rx="8"
+        fill="#E6F1ED"
+        stroke="#145846"
+        stroke-width="1.25"
+      />
+      <text
+        x="616"
+        y="35"
+        fill="#145846"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="11"
+        font-weight="600"
+        letter-spacing="0.04em"
+      >
+        AGGREGATED TRANSPORT &amp; HUB UI
+      </text>
+
+      <!-- Box 4: Bearer-Protected Push -->
+      <rect x="614" y="54" width="144" height="104" rx="6" fill="#FFFFFF" stroke="#145846" stroke-width="1.5" />
+      <text x="686" y="79" text-anchor="middle" fill="#145846" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700">Bearer-Protected</text>
+      <text x="686" y="96" text-anchor="middle" fill="#145846" font-family="Source Sans 3, sans-serif" font-size="12" font-weight="700">Aggregated Push</text>
+      <line x1="626" y1="108" x2="746" y2="108" stroke="#DCE2DE" stroke-width="1" />
+      <text x="686" y="126" text-anchor="middle" fill="#18231F" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">Counts Only</text>
+      <text x="686" y="143" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.75">127.0.0.1 / SSH / Tailscale</text>
+
+      <!-- Arrow 4 -> 5 -->
+      <line x1="758" y1="106" x2="780" y2="106" stroke="#145846" stroke-width="1.5" marker-end="url(#ob-arrow-accent)" />
+
+      <!-- Box 5: Hub Dashboard -->
+      <rect x="782" y="54" width="132" height="104" rx="6" fill="#FFFFFF" stroke="#0F6A4A" stroke-width="1.5" />
+      <text x="848" y="80" text-anchor="middle" fill="#0F6A4A" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="700">Hub Dashboard</text>
+      <line x1="794" y1="92" x2="902" y2="92" stroke="#DCE2DE" stroke-width="1" />
+      <text x="848" y="112" text-anchor="middle" fill="#18231F" font-family="IBM Plex Mono, monospace" font-size="9">Vanilla ES modules</text>
+      <text x="848" y="128" text-anchor="middle" fill="#18231F" font-family="IBM Plex Mono, monospace" font-size="9">+ inline SVG charts</text>
+      <text x="848" y="145" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="8.75">zero build step</text>
+
+      <!-- Bottom Excluded Data Strip -->
+      <rect
+        x="12"
+        y="214"
+        width="916"
+        height="58"
+        rx="8"
+        fill="#F2F4F1"
+        stroke="#B7C2BC"
+        stroke-width="1.25"
+        stroke-dasharray="4 3"
+      />
+      <text
+        x="28"
+        y="237"
+        fill="#9A4D1A"
+        font-family="IBM Plex Mono, ui-monospace, monospace"
+        font-size="10.5"
+        font-weight="600"
+        letter-spacing="0.04em"
+      >
+        NEVER READ OR TRANSMITTED ACROSS THE BOUNDARY
+      </text>
+      <text
+        x="28"
+        y="257"
+        fill="#18231F"
+        font-family="Source Sans 3, sans-serif"
+        font-size="12.5"
+      >
+        Excluded at source: auth.json · API keys · browser cookies · OS keychains · raw prompts · chat transcripts · local workspace file paths
+      </text>
+    </svg>
+  </div>
+
+  <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+    <strong class="font-medium text-[var(--ink)]">Zero-dependency privacy architecture:</strong>{' '}
+    Both parsing and caching run locally in pure Python 3.10+ stdlib with an incremental SQLite cache (<code>~/.openbill/openbill_cache.db</code>). Only Bearer-authenticated numeric aggregates cross from remote VPS collectors to the hub dashboard, over <code>127.0.0.1</code> + SSH tunnel or Tailscale.
+  </figcaption>
+</figure>

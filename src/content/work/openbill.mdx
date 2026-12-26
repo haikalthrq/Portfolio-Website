@@ -1,0 +1,201 @@
+---
+order: 3
+slug: "openbill"
+title: "OpenBill — Zero-Dependency AI Agent Telemetry"
+question: "How do you track AI coding agent usage across machines without double-counting or scraping secrets?"
+summary: "Lightweight multi-node telemetry daemon and dashboard built with pure Python 3.10+ stdlib, an incremental SQLite cache, and a zero-build vanilla ES modules and SVG interface—monitoring 5 AI coding agents across PC and VPS with zero credential scraping."
+period: "2026"
+context: "Open Source Tooling · Pure Python 3.10+ stdlib & SQLite"
+category: "flagship"
+accessLevel: "open_source"
+accessNote: "Full source code and deterministic unit tests are open source on GitHub. Charts and tables in this case study use a synthetic demonstration fixture (openbill-synthetic-fixture.json) rather than live user telemetry."
+disclaimer: "Estimated spend values derive from public token pricing tables and are distinct from official provider invoices. Zero credential scraping: never reads auth.json, API keys, browser cookies, or keychains."
+role:
+  - "Architected zero-dependency pure Python 3.10+ stdlib daemon, incremental SQLite cache, and zero-build vanilla ES modules/SVG dashboard"
+  - "Implemented 5 local log parsers with per-message-ID deduplication and cumulative delta + session-reset accounting"
+  - "Designed Bearer-protected counts-only VPS collector, toggleable official CLI quota probes, and automated unit test suites"
+links:
+  repo: "https://github.com/haikalthrq/OpenBill"
+lastVerified: "2026-12-26"
+featured: true
+metrics:
+  - id: "openbill_supported_agents"
+    label: "AI coding agent parsers"
+    value: "5"
+    sampleSize: 5
+    sampleUnit: "AI coding agent telemetry parsers (Claude Code, OpenAI Codex, Antigravity, OpenCode, Oh-My-Pi)"
+    scope: "Independent stdlib parsers normalized into one multi-node PC + VPS aggregation schema"
+    method: "Parser registry inspection and unit test coverage"
+    sourceUrl: "https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py"
+    limitation: "Parser coverage across documented local log formats; provider CLI formats may evolve."
+  - id: "openbill_delta_overcount_avoided"
+    label: "Overcount avoided (synthetic Codex fixture)"
+    value: "23,500"
+    sampleSize: 4
+    sampleUnit: "synthetic Codex cumulative snapshots (verified total 14,700 vs naive sum 38,200; overcount avoided: 23,500)"
+    scope: "Monotonic delta tracking with idle-poll suppression and counter-drop session reset detection"
+    method: "Deterministic cumulative delta check over openbill-synthetic-fixture.json"
+    sourceUrl: "https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py"
+    limitation: "Synthetic demonstration fixture (openbill-synthetic-fixture.json), not live user telemetry or official provider billing."
+  - id: "openbill_runtime_footprint"
+    label: "Typical resident memory footprint"
+    value: "~30 MB"
+    sampleSize: null
+    sampleUnit: "resident memory footprint (<100 ms cold startup, 0 external deps)"
+    benchmarkCondition:
+      kind: "resource_budget"
+      workload: "Pure Python 3.10+ stdlib server with incremental SQLite mtime+size cache"
+      threshold: "Zero third-party packages; <100 ms startup target"
+    scope: "Zero-dependency local daemon and dashboard serving cached aggregates from ~/.openbill/openbill_cache.db"
+    method: "Local runtime footprint observation"
+    sourceUrl: "https://github.com/haikalthrq/OpenBill"
+    limitation: "Observed lightweight runtime envelope on developer PC/VPS; scales with local session history size."
+---
+
+import OpenBillDeltaChart from '../../components/OpenBillDeltaChart.astro';
+import OpenBillPrivacyFlowDiagram from '../../components/OpenBillPrivacyFlowDiagram.astro';
+import fixture from '../../data/openbill-synthetic-fixture.json';
+
+export const dedupEvents = fixture.message_dedup_example.events;
+
+## 1. Overview & Question
+
+**Guiding question:** *How do you track AI coding agent usage across machines without double-counting or scraping secrets?*
+
+Engineers working across a local PC and a remote VPS often run several AI coding agents in parallel. Each tool writes telemetry differently: some append per-message JSONL records that are re-read across polling cycles, while others emit running cumulative session totals that reset when a new session starts. Naive log aggregators inflate token counts dramatically—and many third-party trackers scrape local credential files or transmit raw prompts to inspect usage.
+
+**OpenBill** solves this with a **pure Python 3.10+ stdlib** daemon (zero external dependencies), an **incremental SQLite cache** (`~/.openbill/openbill_cache.db`, ~30 MB RAM, `<100 ms` cold startup), and a **zero-build vanilla ES modules & SVG UI**. Below is the cumulative delta example rendered directly from `src/data/openbill-synthetic-fixture.json`:
+
+<div class="my-6 max-w-[38rem]">
+  <OpenBillDeltaChart />
+</div>
+
+## 2. Problem & Constraints
+
+Cross-machine AI agent telemetry breaks down around three operational failure modes:
+
+- **Two incompatible counting models:** *Per-message logs* (such as Claude Code JSONL transcripts) can be re-ingested whenever files change, double-counting identical messages unless deduplicated by `message_id`. *Cumulative session counters* (such as OpenAI Codex snapshots) emit running totals—summing raw snapshots `10,000 + 13,500 + 13,500 + 1,200` produces **`38,200`**, overcounting actual usage (**`14,700`**) by **`23,500` tokens** in the synthetic fixture above.
+- **Session resets look like negative deltas:** When a cumulative counter drops from `13,500` down to `1,200`, naive subtraction produces `-12,300`. The parser must recognize the downward jump as a session reset and record `+1,200` cleanly.
+- **Strict secret & content hygiene:** Developers cannot risk a monitoring utility reading `auth.json`, API keys, browser cookies, or OS keychains—or copying proprietary prompts and file paths off a remote VPS to a central dashboard.
+
+## 3. My Role & Ownership
+
+OpenBill is an independent open-source tool designed, implemented, and tested end to end:
+
+- **5 pure Python 3.10+ stdlib parsers** under `openbill/parsers/` (`claude.py`, `codex.py`, `antigravity.py`, `opencode.py`, `ohmypi.py`) covering Claude Code, OpenAI Codex, Antigravity, OpenCode, and Oh-My-Pi.
+- **Aggregation & incremental storage** (`openbill/aggregator.py`, `openbill/storage.py`) backed by `~/.openbill/openbill_cache.db`, keyed on file `mtime` and byte size so unchanged histories are skipped at startup.
+- **Authenticated multi-node transport** (`openbill/auth.py`, `openbill/pusher.py`) pushing Bearer-protected numeric counts only from VPS collectors to the hub dashboard.
+- **Zero-build browser dashboard** rendered with vanilla ES modules and crisp inline SVG charts—requiring zero bundler or package installation step.
+
+## 4. Architecture & Engineering Decisions
+
+Every byte crosses a strict privacy boundary between raw local logs on each machine and numeric aggregates displayed on the hub dashboard:
+
+<OpenBillPrivacyFlowDiagram />
+
+### Pipeline Walkthrough
+
+1. **Local Logs + Toggleable Official CLI Quota Probe:** Reads documented local log formats for the 5 supported agents. Optional live quota checks invoke each agent's official CLI, cache results for **5 minutes**, and can be toggled completely **OFF**.
+2. **Parsers (Dedup Msg-ID / Cumulative Delta + Reset):** Normalizes events into token counts while discarding prompts, chat messages, and workspace file paths before persistence.
+3. **Incremental SQLite Cache:** Persists processed offsets and aggregated summaries in `~/.openbill/openbill_cache.db`, keyed by `mtime + size` to stay around `~30 MB` RAM and `<100 ms` startup with zero external dependencies.
+4. **Bearer-Protected Aggregated Push:** Remote VPS collectors transmit numeric token and estimated-cost aggregates only—authenticated with a Bearer token and bound to `127.0.0.1` + SSH tunnel or Tailscale.
+5. **Hub Dashboard:** Zero-build vanilla ES modules + inline SVG views combine PC and VPS totals while labeling all dollar values as **estimated spend**.
+
+### Message-ID Deduplication Example (Claude Code Synthetic Fixture)
+
+While cumulative delta logic guards OpenAI Codex snapshots, JSONL re-reads for Claude Code rely on **per-message-ID deduplication** (`openbill/parsers/claude.py`). The table below renders `message_dedup_example` directly from `src/data/openbill-synthetic-fixture.json`:
+
+<div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="OpenBill message ID deduplication synthetic example">
+  <table class="min-w-[34rem]">
+    <caption>Message-ID Deduplication — {fixture.message_dedup_example.agent} (Synthetic Fixture, Not Real Telemetry)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Message ID</th>
+        <th scope="col" class="text-right">Input</th>
+        <th scope="col" class="text-right">Cache Read</th>
+        <th scope="col" class="text-right">Output</th>
+        <th scope="col">Parser Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      {dedupEvents.map((event) => (
+        <tr>
+          <td><code>{event.message_id}</code></td>
+          <td class="text-right font-mono-meta">{event.input_tokens.toLocaleString('en-US')}</td>
+          <td class="text-right font-mono-meta">{event.cache_read_tokens.toLocaleString('en-US')}</td>
+          <td class="text-right font-mono-meta">{event.output_tokens.toLocaleString('en-US')}</td>
+          <td>
+            {event.status === 'counted' ? (
+              <span class="status-pill status-pill--verified status-pill--compact">Counted</span>
+            ) : (
+              <span class="status-pill status-pill--caution status-pill--compact">Duplicate ignored</span>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Key Engineering Trade-Offs
+
+- **Pure stdlib vs. third-party frameworks:** Avoiding external packages eliminates supply-chain maintenance and keeps cold startup under `100 ms` across both developer laptops and small VPS hosts.
+- **Counts-only push vs. centralized log shipping:** Pushing only numeric aggregates makes it impossible for the hub dashboard to reconstruct conversation history, sacrificing raw transcript drill-down for strong privacy guarantees.
+- **Estimated spend vs. official billing:** Mapping token counts against public pricing tables gives immediate day-to-day visibility across 5 tools, at the cost of approximate pricing when providers adjust tiers or cache discounts.
+
+## 5. Evaluation, Defects & Limitations
+
+### Security, Privacy & Verification Guarantees
+
+- **Zero credential scraping:** OpenBill never reads `auth.json`, API keys, browser cookies, or OS keychains.
+- **Toggleable CLI quota probes:** Official CLI probes are cached for **5 minutes** and can be disabled cleanly when offline or restricted.
+- **Minimal transport exposure:** Collector pushes send aggregated counts only (no prompts, chat transcripts, or file paths) with **Bearer auth**, intended strictly over **`127.0.0.1` + SSH tunnel** or **Tailscale**.
+- **Estimated spend ≠ official provider invoices:** All cost summaries represent *estimated spend* calculated from public token pricing tables and must never be treated as binding invoices.
+
+### Automated Unit Test Suites
+
+Core accounting invariants, API schemas, push/auth protections, and quota caching are guarded by four focused Python test modules:
+
+<div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="OpenBill automated test suites">
+  <table class="min-w-[32rem]">
+    <caption>Automated Test Suites (Pure Python 3.10+ stdlib)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Test Suite</th>
+        <th scope="col">Verified Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py" target="_blank" rel="noopener noreferrer"><code>tests/test_parsers.py</code></a></td>
+        <td>Per-message-ID deduplication, cumulative delta math, idle polls, session-reset handling, and all 5 agent parsers.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_api.py" target="_blank" rel="noopener noreferrer"><code>tests/test_api.py</code></a></td>
+        <td>HTTP API endpoint contracts, filtering, summary responses, and SQLite cache reads.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_push_and_auth.py" target="_blank" rel="noopener noreferrer"><code>tests/test_push_and_auth.py</code></a></td>
+        <td>Bearer token enforcement and counts-only aggregated VPS collector payloads.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_quotas.py" target="_blank" rel="noopener noreferrer"><code>tests/test_quotas.py</code></a></td>
+        <td>Official CLI quota probe parsing, 5-minute TTL caching, and toggle-OFF behavior.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Key Limitations
+
+- **Synthetic demonstration data:** All charts and tables on this page read from `openbill-synthetic-fixture.json` to avoid publishing private usage logs.
+- **Format drift risk:** Local log schemas emitted by external coding CLIs can evolve across releases, requiring periodic parser updates.
+- **Scaling envelope:** The `~30 MB` RAM and `<100 ms` startup figures reflect typical local sessions; memory and initial scan duration grow with total cached log history.
+
+## 6. Resources & Verification Links
+
+- **Source repository:** [github.com/haikalthrq/OpenBill](https://github.com/haikalthrq/OpenBill)
+- **Parser test suite:** [tests/test_parsers.py](https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py)
+- **API test suite:** [tests/test_api.py](https://github.com/haikalthrq/OpenBill/blob/main/tests/test_api.py)
+- **Push & auth test suite:** [tests/test_push_and_auth.py](https://github.com/haikalthrq/OpenBill/blob/main/tests/test_push_and_auth.py)
+- **Quota probe test suite:** [tests/test_quotas.py](https://github.com/haikalthrq/OpenBill/blob/main/tests/test_quotas.py)
