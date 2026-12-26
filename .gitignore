@@ -1,0 +1,28 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# TRIAD runtime & logs
+.runtime/
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Local Playwright / QA outputs
+playwright-report/
+test-results/
+
+# Sensitive personal documents (never track raw DRH or phone-containing CVs)
+*DRH*
+*Daftar*Riwayat*
+*Riwayat*Hidup*
+*KTP*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
