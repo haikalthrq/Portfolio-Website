@@ -1,0 +1,629 @@
+---
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PrintResumeButton from '../components/PrintResumeButton';
+import { JITECS_PUBLICATION, SITE } from '../lib/site';
+import {
+  AWARDS,
+  CERTIFICATIONS_AND_LANGUAGES,
+  EDUCATION,
+  WORK_EXPERIENCE,
+} from '../data/portfolio';
+
+const VERIFICATION_PRINCIPLES = [
+  {
+    title: 'Ground truth before claims',
+    detail:
+      'Every headline metric carries its exact sample size, unit, method, and limitation. Extraction fidelity (such as PDF table parsing) is reported separately from end-to-end answer accuracy, and synthetic demonstration fixtures are explicitly labeled.',
+  },
+  {
+    title: 'Primary-source grounding & explicit refusal',
+    detail:
+      'Generated statements must point back to page- and cell-level official records. When evidence is missing, ambiguous, or incompatible in unit or scope, the system refuses to answer rather than returning a fluent guess.',
+  },
+  {
+    title: 'Data semantics & zero-quota regression tests',
+    detail:
+      'A confirmed zero (0 hospitals) is never conflated with structurally unavailable data (N/A rural IKG). Production bugs turn into deterministic, zero-quota mocked regression tests before release.',
+  },
+  {
+    title: 'Operational isolation & zero credential scraping',
+    detail:
+      'Monitoring and orchestration tools collect only minimal numeric summaries, avoid reading auth.json, API keys, or browser cookies, and keep login-protected products paired with public architectural showcases.',
+  },
+] as const;
+
+const SKILL_GROUPS = [
+  {
+    category: 'AI Systems & Retrieval',
+    items:
+      'RAG pipelines, Qdrant vector search, EmbeddingGemma-2, BGE-M3, Qwen3 embeddings, ChromaDB, table-aware PDF parsing (Docling / PyMuPDF), atomic-facts verification, Whisper Large V3 Turbo, FLUX.2, Vision LLM workflows',
+  },
+  {
+    category: 'Evaluation & QA',
+    items:
+      'Ground-truth audit design, Recall@k & Cell Table Hit@5, CPU latency gating, ROUGE-L & matched-subset sensitivity analysis, double-reproduction black-box QA, deterministic mocked unit/regression testing, issue triage',
+  },
+  {
+    category: 'Data & Geospatial',
+    items:
+      'Python, SQL, pandas, CSV-to-JSON cleaning, statistical null semantics (0 vs N/A), shared indicator catalogs/engines, Leaflet & GeoJSON choropleth mapping, Recharts, UTF-8 BOM Excel export',
+  },
+  {
+    category: 'Backend & Workflow',
+    items:
+      'Pure Python 3.10+ stdlib & SQLite, zero-build vanilla ES modules/SVG, Node.js (zero-dep services), Express.js REST API contract alignment, Astro, TypeScript, React, Tailwind CSS, GitHub Actions CI, Docker, Linux/systemd',
+  },
+] as const;
+
+const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
+---
+
+<BaseLayout
+  title={`About & Public CV — ${SITE.name}`}
+  description={`Engineering approach, leadership background, and print-ready public CV of ${SITE.name}, Applied AI, Data & Backend Engineer based in ${SITE.location}.`}
+  canonicalPath="/about"
+>
+  <!-- Non-CV Editorial Intro & Engineering Principles (hidden in print) -->
+  <div class="no-print print:hidden">
+    <section
+      aria-labelledby="about-heading"
+      class="container-editorial py-10 sm:py-12 lg:py-14"
+    >
+      <div class="measure">
+        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+          Profile &amp; Verification Standards
+        </p>
+        <h1 id="about-heading" class="mt-3">
+          About &amp; Public CV
+        </h1>
+        <p class="mt-4 mb-0 text-[length:var(--text-lg)] leading-[1.58] text-[var(--ink)]">
+          <strong>{SITE.name}</strong> · {SITE.roleLabel} · {SITE.location}
+        </p>
+        <p class="mt-3 mb-0 text-[length:var(--text-base)] leading-[1.65] text-[var(--ink-muted)]">
+          I am an Informatics Engineering graduate from Universitas Brawijaya (Cum Laude, GPA{' '}
+          <span class="tabular-nums font-medium text-[var(--ink)]">3.92 / 4.00</span>) focused on
+          citation-grounded AI retrieval over official Indonesian statistics, public-data geospatial
+          portals, and lightweight backend tooling. My work centers on one question: when a system
+          prints a number, how can a reader verify it?
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a
+            href="#cv"
+            class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
+          >
+            <span>Jump to Public CV</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href="/#work"
+            class="interactive-link text-[length:var(--text-sm)] font-medium text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+          >
+            Explore case studies
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="how-i-verify-heading"
+      class="container-editorial border-t border-[var(--border)] py-12 sm:py-14"
+    >
+      <div class="max-w-[68ch]">
+        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+          How I Verify
+        </p>
+        <h2 id="how-i-verify-heading" class="mt-2">
+          Specification-Driven &amp; Verification-First Engineering
+        </h2>
+        <p class="mt-3 mb-0 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
+          On newer products such as RINGKAS, Pita, Kanvas, and OpenBill, I use AI coding agents to
+          accelerate drafting, refactoring, and boilerplate—while retaining full human ownership of
+          system architecture, corpus and API contracts, acceptance criteria, diff review,
+          debugging, live black-box QA, and release gates. That sits alongside direct hands-on
+          engineering on PODES Batu 2024, my undergraduate thesis (RAG-Thesis), and collaborative
+          coursework.
+        </p>
+      </div>
+
+      <ol class="m-0 mt-8 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+        {VERIFICATION_PRINCIPLES.map((item, idx) => (
+          <li class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-5">
+            <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--accent)]">
+              0{idx + 1}
+            </p>
+            <h3 class="mt-1.5 text-[length:var(--text-lg)]">{item.title}</h3>
+            <p class="m-0 mt-2 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
+              {item.detail}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section
+      aria-labelledby="leadership-heading"
+      class="container-editorial border-t border-[var(--border)] py-12 sm:py-14"
+    >
+      <div class="measure">
+        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+          Communication &amp; Leadership
+        </p>
+        <h2 id="leadership-heading" class="mt-2">
+          Technical Coordination Across Teams
+        </h2>
+        <p class="mt-4 mb-0 text-[length:var(--text-base)] leading-[1.65] text-[var(--ink)]">
+          Beyond engineering, I served in Public Relations and technical coordination for{' '}
+          <strong>HOLOGY 7.0</strong> BEM FILKOM UB (May &ndash; Nov 2024), acting as a primary
+          point of contact for guidelines, schedules, and technical updates across hundreds of
+          registered competition teams. I also supported external communication and coordination for{' '}
+          <strong>IEEE FEST UB 2024</strong> and the{' '}
+          <strong>Entrepreneurship Sharing Center (ESC) HMDTIF FILKOM UB</strong>&mdash;translating
+          rules, documentation, and engineering milestones clearly between organizing divisions and
+          participants.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Print-Ready Public Resume Section (#cv) -->
+  <section
+    id="cv"
+    aria-labelledby="cv-heading"
+    class="container-editorial border-t border-[var(--border)] py-12 sm:py-16 print:border-0 print:py-0"
+  >
+    <!-- Interactive print toolbar (hidden in print) -->
+    <div class="no-print print:hidden mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-0.5">
+        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+          Public Resume · Web &amp; Print-Ready
+        </p>
+        <p class="m-0 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+          Use browser Print &rarr; Save as PDF for an offline copy. Contact links omit personal phone numbers and home address details.
+        </p>
+      </div>
+      <div class="shrink-0">
+        <PrintResumeButton client:load />
+      </div>
+    </div>
+
+    <!-- Printable CV Document Sheet -->
+    <div class="print-cv rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-6 sm:p-10">
+      <!-- CV Header -->
+      <header class="print-keep border-b-2 border-[var(--ink)] pb-5 print:border-b print:border-black print:pb-3">
+        <h2 id="cv-heading" class="font-[family-name:var(--font-serif)] text-[clamp(1.75rem,3vw,2.25rem)] font-bold tracking-[-0.02em] text-[var(--ink)] print:text-[18pt]">
+          {SITE.name}
+        </h2>
+        <p class="m-0 mt-1 text-[length:var(--text-base)] font-medium text-[var(--accent)] print:text-[10.5pt] print:text-black">
+          {SITE.roleLabel} · {SITE.location}
+        </p>
+        <ul class="m-0 mt-3 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:mt-2 print:gap-x-3 print:text-[8.5pt] print:text-black">
+          <li>
+            <a
+              href={`mailto:${SITE.email}`}
+              class="print-no-url text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              {SITE.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.domain}
+              class="print-no-url text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              {displayDomain}
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="print-no-url inline-flex items-center gap-1 text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              <span>github.com/haikalthrq</span>
+              <ExternalLink className="no-print print:hidden h-3 w-3 shrink-0" aria-hidden="true" />
+              <span class="visually-hidden"> (opens in new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="print-no-url inline-flex items-center gap-1 text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+            >
+              <span>linkedin.com/in/haikalthrq</span>
+              <ExternalLink className="no-print print:hidden h-3 w-3 shrink-0" aria-hidden="true" />
+              <span class="visually-hidden"> (opens in new tab)</span>
+            </a>
+          </li>
+        </ul>
+      </header>
+
+      <div class="mt-7 space-y-7 print:mt-4 print:space-y-4">
+        <!-- Experience -->
+        <div class="print-block">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Experience
+          </h3>
+          <div class="mt-3 space-y-3 print:mt-2">
+            {WORK_EXPERIENCE.map((item) => (
+              <article class="print-keep">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                    {item.role} &mdash; <span class="font-medium text-[var(--accent)] print:text-black">{item.organization}</span>
+                  </p>
+                  <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                    {item.period}
+                  </p>
+                </div>
+                <ul class="m-0 mt-1.5 list-disc space-y-1 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:mt-1 print:text-[9.2pt] print:leading-snug">
+                  <li>
+                    Built the 24-village PODES 2024 dashboard and Leaflet/GeoJSON map portal covering{' '}
+                    <strong>36 indicators across 5 categories</strong> including IKG (exact internship
+                    dates: 28 Jul &ndash; 29 Sep 2025).
+                  </li>
+                  <li>
+                    Cleaned raw village CSV exports to structured JSON, authored the shared{' '}
+                    <code>podesCatalog.json</code> / <code>podesEngine.js</code> engine preserving{' '}
+                    <code>0</code> vs <code>N/A</code> semantics, and aligned Express.js REST API
+                    contracts with the backend collaborator.
+                  </li>
+                  <li>
+                    Deployed independently as a personal portfolio demo (not an official BPS portal):{' '}
+                    <a
+                      href="https://podesbatu.haikalathaya.cv"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="print-no-url font-mono-meta text-[length:var(--text-xs)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                    >
+                      podesbatu.haikalathaya.cv<span class="visually-hidden"> (opens in new tab)</span>
+                    </a>{' '}
+                    <span class="no-print print:hidden">
+                      &middot;{' '}
+                      <a
+                        href="/work/podes-batu"
+                        class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                      >
+                        Case study &rarr;
+                      </a>
+                    </span>
+                  </li>
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <!-- Selected Projects -->
+        <div class="print-block">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Selected Projects
+          </h3>
+
+          <div class="mt-3 space-y-4 print:mt-2 print:space-y-2.5">
+            <!-- RINGKAS -->
+            <article class="print-keep">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                  RINGKAS &mdash; Citation-First BPS RAG
+                  <span class="font-mono-meta text-[length:var(--text-xs)] font-normal text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                    (ringkasdata.com)
+                  </span>
+                </p>
+                <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                  Apr 2026 &ndash; Present
+                </p>
+              </div>
+              <ul class="m-0 mt-1.5 list-disc space-y-1 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:mt-1 print:text-[9.2pt] print:leading-snug">
+                <li>
+                  Independent citation-grounded retrieval product indexing <strong>109 official BPS
+                  publications (ID/EN)</strong> plus the national BPS Web API; public verified
+                  examples readable online, login required for free-form queries (not an official BPS
+                  portal).
+                </li>
+                <li>
+                  Evaluated PDF table parsers on an <strong>807-cell ground truth</strong> (best
+                  pipeline: <code>1.000</code> detection F1, <strong>98.5%</strong> exact cell-value
+                  match <code>334/339</code>, <code>266 s</code> warm median &mdash; parser
+                  extraction fidelity only, not chatbot answer accuracy).
+                </li>
+                <li>
+                  Built a <strong>43-case atomic-facts benchmark</strong> (28 table, 15 narrative):
+                  <code>22/22</code> exact table answers, <code>0</code> false positives,{' '}
+                  <code>6/6</code> ambiguous-table abstentions, and <code>0.857</code> Cell Table
+                  Hit@5 vs <code>0.750</code> hybrid baseline.
+                </li>
+                <li>
+                  Gated Qdrant dense embedding <code>EmbeddingGemma-2</code> (<code>0.606</code>{' '}
+                  dense-only Recall@10, <code>1,296 ms</code> p95 @ concurrency 4, rejecting{' '}
+                  <code>BGE-M3</code> at <code>3,752 ms &gt; 3,000 ms</code> CPU gate). Daily
+                  double-reproduction black-box QA closed <code>187/189</code> issues across{' '}
+                  <code>255</code> PRs in the first 3 months, continuing through{' '}
+                  <code>#489</code>&ndash;<code>#493</code> (incl. closed defects <code>#483</code>{' '}
+                  and <code>#491</code> live-verified on RINGKAS-2.0 PR <code>#495</code>).
+                </li>
+              </ul>
+              <p class="no-print print:hidden m-0 mt-1.5 pl-5 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                <a
+                  href="/work/ringkas"
+                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  Read case study (/work/ringkas)
+                </a>{' '}
+                &middot;{' '}
+                <a
+                  href="https://ringkasdata.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  ringkasdata.com<span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+              </p>
+            </article>
+
+            <!-- PODES Batu 2024 -->
+            <article class="print-keep">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                  PODES Batu 2024 &mdash; Village Statistics &amp; Map Portal
+                </p>
+                <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                  Data: 2024 · Built: Jul &ndash; Sep 2025
+                </p>
+              </div>
+              <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
+                Interactive React, Material UI, Recharts, and Leaflet/GeoJSON explorer over 24
+                villages/urban wards, 3 districts, 5 categories, and 36 indicators. Enforces valid{' '}
+                <code>0</code> counts vs structural <code>N/A</code> exclusions (personal portfolio
+                demo at <code>podesbatu.haikalathaya.cv</code>, not official BPS).
+              </p>
+              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                <a
+                  href="/work/podes-batu"
+                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  Read case study (/work/podes-batu)
+                </a>
+              </p>
+            </article>
+
+            <!-- OpenBill -->
+            <article class="print-keep">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                  OpenBill &mdash; Multi-Node AI Coding Agent Usage Monitor
+                </p>
+                <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                  2026
+                </p>
+              </div>
+              <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
+                <strong>Pure Python 3.10+ stdlib + SQLite + zero-build vanilla ES modules/SVG</strong>{' '}
+                (zero external dependencies, ~30 MB RAM, &lt;100 ms startup). Monitors 5 AI coding
+                agents across PC and VPS nodes with per-message-ID deduplication, cumulative delta
+                calculation with session-reset detection, Bearer-protected aggregated VPS push, and{' '}
+                <strong>zero credential scraping</strong> (estimated spend only, not official
+                provider billing).
+              </p>
+              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                <a
+                  href="/work/openbill"
+                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  Read case study (/work/openbill)
+                </a>{' '}
+                &middot;{' '}
+                <a
+                  href="https://github.com/haikalthrq/OpenBill"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  GitHub<span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+              </p>
+            </article>
+
+            <!-- RAG-Thesis -->
+            <article class="print-keep">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                  RAG-Thesis &mdash; Chunking Evaluation on BPS Statistical Publications
+                </p>
+                <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                  B.Sc. Thesis · Jul 2026
+                </p>
+              </div>
+              <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
+                Controlled evaluation of 3 chunking strategies (Qwen3 embeddings, ChromaDB, 30 QA
+                pairs, 416 chunk relevance annotations, matched-26 sensitivity analysis). Demonstrated
+                on <code>Q001</code> that lexical overlap can reward wrong numbers (<code>4.09</code>{' '}
+                vs gold <code>147.78</code>) at <code>ROUGE-L 0.6667</code>&mdash;strictly separate
+                from RINGKAS benchmarks.
+              </p>
+              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                <a
+                  href="/work/rag-thesis"
+                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  Read case study (/work/rag-thesis)
+                </a>
+              </p>
+            </article>
+
+            <!-- Pita & Kanvas -->
+            <article class="print-keep">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                  Pita &amp; Kanvas &mdash; Whisper &amp; FLUX.2 AI Web Apps
+                </p>
+                <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                  Dec 2026 &ndash; Present
+                </p>
+              </div>
+              <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
+                Zero-dep Node.js transcription (Whisper Large V3 Turbo, FFmpeg 200 MiB chunking,
+                zero-disk retention) and multi-turn image generation (FLUX.2, Vision LLM AI
+                Director, 3-account Cloudflare failover) studios with scheduled live/repository QA and
+                mocked unit tests. <em>Login-protected; public showcases linked.</em>
+              </p>
+              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                <a
+                  href="https://github.com/haikalthrq/pita-showcase"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  pita-showcase<span class="visually-hidden"> (opens in new tab)</span>
+                </a>{' '}
+                &middot;{' '}
+                <a
+                  href="https://github.com/haikalthrq/kanvas-showcase"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  kanvas-showcase<span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="print-block">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Education
+          </h3>
+          <div class="mt-3 space-y-3 print:mt-2 print:space-y-2">
+            {EDUCATION.map((item, idx) => (
+              <article class="print-keep">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)] print:text-[10pt]">
+                    {item.organization} &mdash; <span class="font-medium">{item.role}</span>
+                  </p>
+                  <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
+                    {item.period}
+                  </p>
+                </div>
+                <p class="m-0 mt-0.5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)] print:text-[9.2pt] print:text-black">
+                  {item.detail}
+                  {idx === 0 && (
+                    <>
+                      {' '}
+                      Thesis:{' '}
+                      <em>
+                        &ldquo;Analysis of Chunking Methods on RAG Performance for BPS Statistical
+                        Publications&rdquo;
+                      </em>{' '}
+                      <a
+                        href="/work/rag-thesis"
+                        class="no-print print:hidden underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                      >
+                        (/work/rag-thesis)
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <!-- Peer-Reviewed Publication -->
+        <div class="print-block print-keep">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Peer-Reviewed Publication
+          </h3>
+          <p class="m-0 mt-3 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:mt-2 print:text-[9.2pt] print:leading-snug">
+            <strong>{JITECS_PUBLICATION.role},</strong> &ldquo;{JITECS_PUBLICATION.title},&rdquo;{' '}
+            <em>JITeCS</em> ({JITECS_PUBLICATION.journal}), {JITECS_PUBLICATION.publisher},{' '}
+            {JITECS_PUBLICATION.year} &middot; DOI{' '}
+            <a
+              href={JITECS_PUBLICATION.doiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="print-no-url font-mono-meta text-[length:var(--text-xs)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+            >
+              {JITECS_PUBLICATION.doi}<span class="visually-hidden"> (opens in new tab)</span>
+            </a>{' '}
+            &middot; GARUDA{' '}
+            <a
+              href={JITECS_PUBLICATION.garudaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="print-no-url font-mono-meta text-[length:var(--text-xs)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+            >
+              {JITECS_PUBLICATION.garudaId}<span class="visually-hidden"> (opens in new tab)</span>
+            </a>
+            .
+          </p>
+        </div>
+
+        <!-- Core Technical Skills (grouped text list — zero percentage bars) -->
+        <div class="print-block print-keep">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Core Technical Skills
+          </h3>
+          <dl class="m-0 mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 print:mt-2 print:gap-2">
+            {SKILL_GROUPS.map((group) => (
+              <div>
+                <dt class="text-[length:var(--text-xs)] font-semibold text-[var(--ink)] print:text-[9pt]">
+                  {group.category}
+                </dt>
+                <dd class="m-0 mt-0.5 text-[length:var(--text-sm)] leading-snug text-[var(--ink-muted)] print:text-[8.8pt] print:text-black">
+                  {group.items}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <!-- Certifications, Awards & Languages -->
+        <div class="print-block">
+          <h3 class="border-b border-[var(--border-strong)] pb-1.5 font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.08em] text-[var(--accent)] print:border-black print:pb-1 print:text-[9pt] print:text-black">
+            Certifications, Awards &amp; Languages
+          </h3>
+          <div class="mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2 print:mt-2 print:gap-4">
+            <div class="print-keep">
+              <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)] print:text-[8.8pt]">
+                Certifications &amp; Languages
+              </p>
+              <ul class="m-0 mt-1.5 list-disc space-y-1 pl-5 text-[length:var(--text-sm)] leading-snug text-[var(--ink-muted)] print:text-[8.8pt] print:text-black">
+                {CERTIFICATIONS_AND_LANGUAGES.map((item) => (
+                  <li>
+                    <strong class="font-semibold text-[var(--ink)] print:text-black">
+                      {item.title}
+                    </strong>{' '}
+                    ({item.period}) &mdash; {item.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="print-keep">
+              <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)] print:text-[8.8pt]">
+                Awards
+              </p>
+              <ul class="m-0 mt-1.5 list-disc space-y-1 pl-5 text-[length:var(--text-sm)] leading-snug text-[var(--ink-muted)] print:text-[8.8pt] print:text-black">
+                {AWARDS.map((award) => (
+                  <li>
+                    <strong class="font-semibold text-[var(--ink)] print:text-black">
+                      {award.title}
+                    </strong>{' '}
+                    ({award.year}) &mdash; {award.detail}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

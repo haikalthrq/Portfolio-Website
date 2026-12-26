@@ -56,9 +56,8 @@ export const SITE = {
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Work', href: '/#work', available: true },
   { label: 'Research', href: '/#research', available: true },
-  // Planned for Sesi 4 (/about and /about#cv) — hidden from rendered nav until route exists.
-  { label: 'About', href: '/about', matchPath: '/about', available: false },
-  { label: 'CV', href: '/about#cv', available: false },
+  { label: 'About', href: '/about', matchPath: '/about', available: true },
+  { label: 'CV', href: '/about#cv', available: true },
   { label: 'Contact', href: '/#contact', available: true },
 ] as const;
 
@@ -84,13 +83,12 @@ export const SOCIAL_LINKS: readonly SocialLink[] = [
     displayText: 'LinkedIn',
     available: true,
   },
-  // Planned for Sesi 4 (/about#cv) — hidden from rendered footer until route exists.
   {
     label: 'Public CV',
     href: '/about#cv',
     external: false,
     displayText: 'Public CV',
-    available: false,
+    available: true,
   },
 ] as const;
 

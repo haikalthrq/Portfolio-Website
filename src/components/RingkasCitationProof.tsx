@@ -50,7 +50,6 @@ export default function RingkasCitationProof({
   const [inspecting, setInspecting] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const sourceRegionId = useId();
-  const captionId = useId();
 
   useEffect(() => {
     setHydrated(true);
@@ -183,11 +182,10 @@ export default function RingkasCitationProof({
           className="editorial-table-wrap min-w-0 rounded-[var(--radius-md)] border border-[var(--border)]"
           tabIndex={0}
           role="region"
-          aria-labelledby={captionId}
+          aria-label="RINGKAS primary-source citation table"
         >
           <table className="w-full min-w-[16rem] border-collapse text-left text-[length:var(--text-xs)]">
             <caption
-              id={captionId}
               className="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-left font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]"
             >
               Source: <em>{SOURCE_CITATION}</em>
