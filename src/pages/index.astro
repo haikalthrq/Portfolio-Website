@@ -1,0 +1,149 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ACCESS_LEVEL_LABELS, JITECS_PUBLICATION, SITE } from '../lib/site';
+
+const workEntries = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout title={SITE.defaultTitle} description={SITE.defaultDescription} canonicalPath="/">
+  <section class="container-editorial py-14 sm:py-20">
+    <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
+      {SITE.roleLabel} · {SITE.location}
+    </p>
+    <h1 class="mt-3 max-w-[18ch]">
+      I build AI and data systems that people can verify.
+    </h1>
+    <p class="measure mt-5 mb-0 text-[length:var(--text-lg)] text-[var(--ink-muted)]">
+      Foundation build checking editorial design tokens, self-hosted typography, semantic chrome,
+      and strict Zod Content Collection validation. Full homepage and case studies follow in subsequent sessions.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <span class="status-pill status-pill--verified">Foundation verified</span>
+      <span class="status-pill status-pill--caution">Full pages pending Sesi 2–4</span>
+    </div>
+  </section>
+
+  <section id="work" class="container-editorial border-t border-[var(--border)] py-12">
+    <h2 class="mb-2">Schema-Validated Work Stub</h2>
+    <p class="measure mt-0 mb-6 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
+      Loaded at build time from <code class="text-[var(--ink)]">src/content/work/</code> using Astro Content Layer and Zod.
+    </p>
+
+    <div class="space-y-6">
+      {workEntries.map((entry) => (
+        <article class="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 class="text-[length:var(--text-h3)]">{entry.data.title}</h3>
+            <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              {entry.data.period}
+            </span>
+          </div>
+          <p class="measure mt-2 mb-0 text-[var(--ink-muted)]">
+            {entry.data.question}
+          </p>
+          <p class="mt-3 mb-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+            Access: {ACCESS_LEVEL_LABELS[entry.data.accessLevel]} · Last verified {entry.data.lastVerified}
+          </p>
+          {(entry.data.accessNote || entry.data.disclaimer || entry.data.links.showcase) && (
+            <div class="mt-3 space-y-1.5 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-3 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              {entry.data.accessNote && <p class="m-0">{entry.data.accessNote}</p>}
+              {entry.data.disclaimer && (
+                <p class="m-0 font-medium text-[var(--status-caution)]">{entry.data.disclaimer}</p>
+              )}
+              {entry.data.links.showcase && (
+                <p class="m-0 pt-0.5">
+                  <a
+                    href={entry.data.links.showcase}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="interactive-link font-mono-meta text-[length:var(--text-xs)] font-medium underline underline-offset-4"
+                  >
+                    Public showcase
+                    <span class="visually-hidden"> (opens in new tab)</span>
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+
+          <div
+            class="editorial-table-wrap mt-5"
+            tabindex="0"
+            role="region"
+            aria-label={`${entry.data.title} canonical verification metrics`}
+          >
+            <table class="w-full min-w-[36rem] border-collapse text-left text-[length:var(--text-sm)]">
+              <thead>
+                <tr class="border-b border-[var(--border-strong)] bg-[var(--surface-subtle)]">
+                  <th scope="col" class="px-3 py-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
+                    Metric
+                  </th>
+                  <th scope="col" class="px-3 py-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
+                    Value
+                  </th>
+                  <th scope="col" class="px-3 py-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
+                    Sample &amp; Unit
+                  </th>
+                  <th scope="col" class="px-3 py-2 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
+                    Limitation
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {entry.data.metrics.map((metric) => (
+                  <tr class="border-b border-[var(--border)] align-top last:border-b-0">
+                    <td class="px-3 py-2.5 text-[var(--ink)]">
+                      {metric.label}
+                    </td>
+                    <td class="px-3 py-2.5 font-mono-meta font-semibold text-[var(--accent)] whitespace-nowrap">
+                      {metric.value}
+                    </td>
+                    <td class="px-3 py-2.5 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                      {metric.sampleSize !== null
+                        ? `n=${metric.sampleSize} ${metric.sampleUnit}`
+                        : `${metric.sampleUnit} (${metric.benchmarkCondition.workload}; ${metric.benchmarkCondition.threshold})`}
+                    </td>
+                    <td class="px-3 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+                      {metric.limitation}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="research" class="container-editorial border-t border-[var(--border)] py-12">
+    <h2 class="mb-2">Research Reference Token</h2>
+    <p class="measure mt-0 mb-0 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
+      {JITECS_PUBLICATION.role}, <em>{JITECS_PUBLICATION.title}</em>, {JITECS_PUBLICATION.journal},{' '}
+      {JITECS_PUBLICATION.publisher}, {JITECS_PUBLICATION.year} ·{' '}
+      <a
+        href={JITECS_PUBLICATION.doiUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="interactive-link font-mono-meta underline underline-offset-4"
+      >
+        DOI {JITECS_PUBLICATION.doi}
+        <span class="visually-hidden"> (opens in new tab)</span>
+      </a>{' '}
+      ·{' '}
+      <a
+        href={JITECS_PUBLICATION.garudaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="interactive-link font-mono-meta underline underline-offset-4"
+      >
+        GARUDA {JITECS_PUBLICATION.garudaId}
+        <span class="visually-hidden"> (opens in new tab)</span>
+      </a>
+    </p>
+  </section>
+</BaseLayout>

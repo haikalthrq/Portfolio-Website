@@ -29,6 +29,6 @@ DILARANG memasukkan data berikut di file mana pun (kode, konten, aset, metadata,
 - **Nomor telepon / WhatsApp pribadi** (semua format `+62 8xx` / `08xx`). Gunakan hanya lokasi umum `Bekasi, Indonesia`, email `haikalthrq@gmail.com`, GitHub, dan LinkedIn.
 
 ## 5. Batas Eksekusi TRIAD
-- **Builder (`claude-sonnet-5-6[1m]`):** Single-writer untuk implementasi & verifikasi lokal (`npm run build`, `npx astro check`, `python3 scripts/verify_portfolio.py`). Dilarang menjalankan `git add/commit/push/checkout/reset`, `gh`, `sudo`, atau mengubah `GOAL.md`.
+- **Builder (`agy2` / Gemini Helium `high–xhigh` adaptif):** Single-writer untuk implementasi & verifikasi lokal (`npm run build`, `npx astro check`, `python3 scripts/verify_portfolio.py`). Dilarang menjalankan `git add/commit/push/checkout/reset`, `gh`, `sudo`, atau mengubah `GOAL.md`.
 - **Reviewer (`gpt-6.3-astra`):** Ketat `read-only` & `ephemeral` (2-pass: Pass 1 visual netral + Pass 2 binary `diff-guard` + `verify_portfolio.py`).
 - **Verifikasi wajib sebelum klaim selesai:** `python3 scripts/verify_portfolio.py` (ditambah `npx astro check && npm run build` setelah Astro terpasang).

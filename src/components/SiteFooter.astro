@@ -1,0 +1,51 @@
+---
+import { SITE, SOCIAL_LINKS } from '../lib/site';
+---
+
+<footer
+  id="contact"
+  class="site-footer border-t border-[var(--border)] bg-[var(--surface-subtle)]/55"
+>
+  <div class="container-editorial py-10">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1.5">
+        <p class="m-0 font-[family-name:var(--font-serif)] text-[1.125rem] font-semibold text-[var(--ink)]">
+          {SITE.name}
+        </p>
+        <p class="m-0 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
+          {SITE.roleLabel} · {SITE.location}
+        </p>
+        <p class="m-0 pt-1 text-[length:var(--text-sm)]">
+          <a
+            href={`mailto:${SITE.email}`}
+            class="interactive-link font-mono-meta text-[var(--accent)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+          >
+            {SITE.email}
+          </a>
+        </p>
+      </div>
+
+      <nav aria-label="Footer" class="site-footer__nav">
+        <ul class="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1 p-0">
+          {SOCIAL_LINKS.filter((link) => link.available && link.label !== 'Email').map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="interactive-link text-[length:var(--text-sm)] font-medium text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
+              >
+                {link.displayText}
+                {link.external && <span class="visually-hidden"> (opens in new tab)</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <p class="m-0 mt-8 border-t border-[var(--border)] pt-4 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+      Primary-source verification over uncontextualized claims. Built static-first with zero tracking scripts.
+    </p>
+  </div>
+</footer>

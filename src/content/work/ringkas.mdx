@@ -1,0 +1,45 @@
+---
+order: 1
+slug: "ringkas"
+title: "RINGKAS — Citation-First BPS RAG"
+question: "When should an AI refuse to answer?"
+summary: "Independent citation-grounded retrieval system over 109 official BPS publications (ID/EN) and the national BPS Web API, built around primary-source cell citations and explicit refusal."
+period: "Apr 2026 – Present"
+context: "Independent Applied AI Product"
+category: "flagship"
+accessLevel: "public_examples_login_for_free_query"
+accessNote: "Verified examples are publicly accessible at ringkasdata.com; free-form queries require login."
+disclaimer: "Independent project using public BPS data. Not an official BPS portal."
+role:
+  - "Product architecture, corpus scope & acceptance specifications"
+  - "Controlled parsing, retrieval & embedding benchmarking, live black-box QA & release gates"
+links:
+  live: "https://ringkasdata.com"
+  showcase: "https://github.com/haikalthrq/ringkas-showcase"
+  evaluation: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
+  qaLog: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/qa-log.md"
+  aiWorkflow: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/ai-workflow.md"
+lastVerified: "2026-12-26"
+featured: true
+metrics:
+  - id: "parser_cell_exact_match"
+    label: "Verified exact cell-value match (top parser pipeline)"
+    value: "98.5%"
+    sampleSize: 339
+    sampleUnit: "verified cells (334/339 exact, from 807-cell independent ground truth)"
+    scope: "4 PDF table-extraction families incl. Docling via Python/PyMuPDF (1.000 detection F1; 266 s warm median per document)"
+    method: "Controlled PDF parser audit"
+    sourceUrl: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
+    limitation: "Measures PDF table-extraction fidelity, not end-to-end chatbot answer accuracy. Public showcase docs sync scheduled post-launch."
+  - id: "atomic_facts_exact_answers"
+    label: "Atomic-facts verified exact answers"
+    value: "22/22"
+    sampleSize: 43
+    sampleUnit: "controlled benchmark cases (28 table, 15 narrative)"
+    scope: "Atomic-facts pipeline with frozen BGE-M3 control and reranking/generation disabled (0 false positives; 6/6 ambiguous-table abstentions; 0.857 Cell Table Hit@5 vs 0.750 hybrid)"
+    method: "Controlled tabular & retrieval benchmark"
+    sourceUrl: "https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md"
+    limitation: "Evaluated on a controlled 43-case suite with generation disabled; does not generalize as an open-domain chatbot accuracy claim."
+---
+
+Foundation schema stub validated during Sesi 1. The full RINGKAS case study writeup—including gated `EmbeddingGemma-2` selection and closed defects `#483` and `#491`—is scheduled for Sesi 3A.
