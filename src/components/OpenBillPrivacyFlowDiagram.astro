@@ -28,7 +28,7 @@
         OpenBill 3-layer PC and VPS telemetry and privacy boundary diagram
       </title>
       <desc id="openbill-flow-desc">
-        Left-to-right data flow across three explicit privacy layers. Layer 1 (Local SQLite cache on PC/VPS): 5 Python stdlib parsers read documented local logs and optional 5-minute cached CLI quota probes, applying per-message-ID deduplication and per-rollout cumulative deltas. The local SQLite cache keeps project_path and normalized project/model/session metadata for local filtering—never prompts, chat text, auth.json, API keys, or browser cookies. Layer 2 (Stripped-path event transport): in Mode A (Hosted VPS Hub + PC Auto-Push), openbill/pusher.py strips project_path and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip and enforced Bearer auth; in Mode B (Local Hub + Headless VPS Collector), /api/v1/collector/events returns individual sanitized usage events with project_path blanked and quota payloads (rejecting dashboard routes). Layer 3 (Hub-side aggregation and UI): dashboard totals, grouped breakdowns, and estimated spend are computed inside the Hub (openbill/aggregator.py) and served to the zero-build vanilla ES modules and SVG dashboard. Documented collector deployment restricts remote access to 127.0.0.1 plus SSH tunnel or Tailscale with Bearer auth.
+        Left-to-right data flow across three explicit privacy layers. Layer 1 (Local SQLite cache on PC/VPS): 5 Python stdlib parsers read documented local logs and optional 5-minute cached CLI quota probes, applying per-message-ID deduplication and per-rollout cumulative deltas. Normalized SQLite usage records keep project_path and project/model/session metadata for local filtering while excluding prompt text, chat transcripts, auth.json, API keys, and browser cookies. Layer 2 (Stripped-path event transport): in Mode A (Hosted VPS Hub + PC Auto-Push), openbill/pusher.py strips project_path and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip and enforced Bearer auth; in Mode B (Local Hub + Headless VPS Collector), /api/v1/collector/events returns node metadata and individual sanitized usage events with project_path blanked, /api/v1/collector/quotas returns quota payloads separately, and collector mode rejects dashboard routes. Layer 3 (Hub-side aggregation and UI): the Hub fetches events and quotas separately and computes dashboard totals, grouped breakdowns, and estimated spend in openbill/aggregator.py for the zero-build vanilla ES modules and SVG dashboard. Documented collector deployment restricts remote access to 127.0.0.1 plus SSH tunnel or Tailscale with Bearer auth.
       </desc>
 
       <defs>
@@ -215,7 +215,7 @@
         font-family="Source Sans 3, sans-serif"
         font-size="13"
       >
-        <tspan font-weight="600">Never read at any layer:</tspan> auth.json · API keys · browser cookies · OS keychains · raw prompts · chat transcripts
+        <tspan font-weight="600">Never scraped / excluded from stored &amp; remote records:</tspan> auth.json, API keys, cookies &amp; keychains never read; prompt &amp; chat text excluded from SQLite &amp; remote telemetry
       </text>
       <text
         x="28"
@@ -224,13 +224,13 @@
         font-family="Source Sans 3, sans-serif"
         font-size="13"
       >
-        <tspan font-weight="600">Local only (stripped/blanked in transit):</tspan> project_path stays inside local SQLite for filtering; pusher.py &amp; /api/v1/collector/events send sanitized events only
+        <tspan font-weight="600">Local only (stripped/blanked in transit):</tspan> project_path stays in local SQLite; pusher.py &amp; /api/v1/collector/events (+ /quotas) send sanitized telemetry only
       </text>
     </svg>
   </div>
 
   <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
     <strong class="font-medium text-[var(--ink)]">3-layer privacy architecture:</strong>{' '}
-    Layer 1 keeps <code>project_path</code> and normalized metadata inside local SQLite (<code>~/.openbill/openbill_cache.db</code>) without reading prompts or credentials; Layer 2 strips or blanks <code>project_path</code> across both PC auto-push (<code>openbill/pusher.py</code>, gzip + enforced Bearer auth) and the headless collector (<code>/api/v1/collector/events</code>, rejecting dashboard routes) to transmit sanitized usage events &amp; quota snapshots; Layer 3 computes dashboard totals, grouped breakdowns, and estimated spend inside the Hub (<code>openbill/aggregator.py</code>), with documented collector access restricted to <code>127.0.0.1</code> + SSH tunnel or Tailscale plus Bearer auth.
+    Layer 1 stores <code>project_path</code> and normalized metadata inside local SQLite (<code>~/.openbill/openbill_cache.db</code>), excluding prompt/chat text and never scraping credentials; Layer 2 strips or blanks <code>project_path</code> across Mode A PC auto-push (<code>openbill/pusher.py</code>, gzip + enforced Bearer auth) and Mode B headless collector (<code>/api/v1/collector/events</code> for sanitized events + node metadata, <code>/api/v1/collector/quotas</code> separately for quotas, rejecting dashboard routes); Layer 3 fetches events and quotas separately and computes dashboard totals, breakdowns, and estimated spend inside the Hub (<code>openbill/aggregator.py</code>), with documented collector access restricted to <code>127.0.0.1</code> + SSH tunnel or Tailscale plus Bearer auth.
   </figcaption>
 </figure>

@@ -445,15 +445,16 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                 (zero external dependencies, ~30 MB RAM, &lt;100 ms startup). Monitors 5 AI coding
                 agents across PC and VPS nodes with per-message-ID deduplication and per-rollout
                 cumulative deltas across sessions. 3-layer privacy boundary: local SQLite keeps{' '}
-                <code>project_path</code> for filtering; both <code>openbill/pusher.py</code>{' '}
-                (Mode A, gzip + enforced Bearer auth) and the headless collector{' '}
-                <code>/api/v1/collector/events</code> (Mode B) strip or blank{' '}
-                <code>project_path</code> and transmit sanitized usage events &amp; quota snapshots
-                (never prompts, raw file paths, or credentials); dashboard aggregation runs inside
-                the Hub (<code>aggregator.py</code>), with documented collector access restricted to{' '}
-                <code>127.0.0.1</code> + SSH tunnel or Tailscale with Bearer auth and{' '}
-                <strong>zero credential scraping</strong> (estimated spend only, not official
-                provider billing).
+                <code>project_path</code> for filtering (excluding prompt/chat text); Mode A{' '}
+                <code>openbill/pusher.py</code> (gzip + enforced Bearer auth) strips{' '}
+                <code>project_path</code> when pushing sanitized usage events &amp; quota snapshots,
+                while Mode B headless collector serves sanitized events with{' '}
+                <code>project_path</code> blanked at <code>/api/v1/collector/events</code> and
+                quota payloads separately at <code>/api/v1/collector/quotas</code>; dashboard
+                aggregation runs inside the Hub (<code>aggregator.py</code>), with documented
+                collector access restricted to <code>127.0.0.1</code> + SSH tunnel or Tailscale with
+                Bearer auth and <strong>zero credential scraping</strong> (estimated spend only, not
+                official provider billing).
               </p>
               <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a

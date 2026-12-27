@@ -99,8 +99,17 @@ def is_binary_file(path: Path) -> bool:
     return b"\x00" in sample
 
 
+def is_png_file(path: Path) -> bool:
+    """Detect PNG files by magic header rather than filename extension."""
+    try:
+        with path.open("rb") as fh:
+            return fh.read(8) == b"\x89PNG\r\n\x1a\n"
+    except OSError:
+        return False
+
+
 def extract_png_text_metadata(png_path: Path) -> str:
-    """Extract tEXt, zTXt, and iTXt (both uncompressed and zlib-compressed) PNG chunks."""
+    """Extract tEXt, zTXt (Latin-1 per PNG spec), and iTXt (keyword, lang, translated keyword, text)."""
     data = png_path.read_bytes()
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         return ""
@@ -118,7 +127,7 @@ def extract_png_text_metadata(png_path: Path) -> str:
             if nul != -1 and nul + 2 <= len(payload):
                 key = payload[:nul].decode("latin1", errors="ignore")
                 try:
-                    val = zlib.decompress(payload[nul + 2 :]).decode("utf-8", errors="ignore")
+                    val = zlib.decompress(payload[nul + 2 :]).decode("latin1")
                 except zlib.error:
                     val = ""
                 chunks.append(f"{key}:{val}")
@@ -133,10 +142,12 @@ def extract_png_text_metadata(png_path: Path) -> str:
             nul2 = rest.find(b"\x00")
             if nul2 == -1:
                 continue
+            lang_tag = rest[:nul2].decode("latin1", errors="ignore")
             rest = rest[nul2 + 1 :]
             nul3 = rest.find(b"\x00")
             if nul3 == -1:
                 continue
+            translated_kw = rest[:nul3].decode("utf-8", errors="ignore")
             text_bytes = rest[nul3 + 1 :]
             if comp_flag == 1:
                 try:
@@ -145,7 +156,7 @@ def extract_png_text_metadata(png_path: Path) -> str:
                     text_val = ""
             else:
                 text_val = text_bytes.decode("utf-8", errors="ignore")
-            chunks.append(f"{key}:{text_val}")
+            chunks.append(f"{key}:{lang_tag}:{translated_kw}:{text_val}")
     return "\n".join(chunks)
 
 
@@ -158,17 +169,26 @@ def iter_scan_files() -> tuple[list[Path], list[Path]]:
     def add(p: Path, *, tracked: bool = False) -> None:
         if not p.is_file():
             return
-        if ".git" in p.parts or "node_modules" in p.parts or ".runtime" in p.parts:
+        if ".git" in p.parts:
             return
-        if p.suffix.lower() == ".png":
+        if tracked:
+            # Unconditionally scan EVERY Git-tracked file regardless of path or extension.
+            if is_png_file(p):
+                if p not in seen_png:
+                    seen_png.add(p)
+                    png_files.append(p)
+            elif not is_binary_file(p):
+                if p not in seen_text:
+                    seen_text.add(p)
+                    text_files.append(p)
+            return
+
+        if "node_modules" in p.parts or ".runtime" in p.parts:
+            return
+        if is_png_file(p):
             if p not in seen_png:
                 seen_png.add(p)
                 png_files.append(p)
-            return
-        if tracked:
-            if not is_binary_file(p) and p not in seen_text:
-                seen_text.add(p)
-                text_files.append(p)
             return
         # Untracked / built artifacts in dist/ or scan dirs
         if p.suffix.lower() in DIST_TEXT_EXTENSIONS or not is_binary_file(p):

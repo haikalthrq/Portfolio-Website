@@ -3,8 +3,8 @@
   "label": "Illustrative Synthetic Telemetry Fixture (Not Real User Data or Official Billing)",
   "generated_for": "haikalathaya.cv OpenBill Case Study",
   "privacy_guarantees": [
-    "Layer 1 (local SQLite cache): stores project_path and normalized project/model/session metadata for local filtering — never prompts, chat text, auth.json, API keys, or browser cookies",
-    "Layer 2 (stripped-path event transport): Mode A PC auto-push (openbill/pusher.py) strips project_path and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip + enforced Bearer auth; Mode B headless VPS collector (/api/v1/collector/events) returns individual sanitized usage events with project_path blanked and quota payloads (rejecting dashboard routes)",
+    "Layer 1 (local SQLite cache): stores project_path and normalized project/model/session metadata for local filtering — excludes prompt and chat text, and never reads auth.json, API keys, or browser cookies",
+    "Layer 2 (stripped-path event transport): Mode A PC auto-push (openbill/pusher.py) strips project_path and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip + enforced Bearer auth; Mode B headless VPS collector serves node metadata and individual sanitized usage events with project_path blanked at /api/v1/collector/events, serves quota payloads separately at /api/v1/collector/quotas, and rejects dashboard routes",
     "Layer 3 (Hub-side aggregation & access control): dashboard totals, grouped breakdowns, and estimated spend are computed inside the Hub (openbill/aggregator.py); documented deployment restricts collector access to 127.0.0.1 + SSH tunnel or Tailscale with Bearer auth (zero credential scraping, zero raw file paths or prompt content)",
     "All spend numbers are estimated from public token pricing tables, distinct from official provider invoices"
   ],
