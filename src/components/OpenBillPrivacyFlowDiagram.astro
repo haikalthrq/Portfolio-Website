@@ -28,7 +28,7 @@
         OpenBill 3-layer PC and VPS telemetry and privacy boundary diagram
       </title>
       <desc id="openbill-flow-desc">
-        Left-to-right data flow across three explicit privacy layers. Layer 1 (Local SQLite cache on PC/VPS): 5 Python stdlib parsers read documented local logs and optional 5-minute cached CLI quota probes, applying per-message-ID deduplication and per-rollout cumulative deltas. The local SQLite cache keeps project_path and normalized project/model/session metadata for local filtering—never prompts, chat text, auth.json, API keys, or browser cookies. Layer 2 (PC Auto-Push via openbill/pusher.py): explicitly strips project_path before remote transmission and sends sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip and Bearer token. Layer 3 (VPS Collector / Remote Hub): serves aggregated token/cost summaries and quota percentages over 127.0.0.1 plus SSH tunnel or Tailscale with Bearer auth to the zero-build vanilla ES modules and SVG dashboard.
+        Left-to-right data flow across three explicit privacy layers. Layer 1 (Local SQLite cache on PC/VPS): 5 Python stdlib parsers read documented local logs and optional 5-minute cached CLI quota probes, applying per-message-ID deduplication and per-rollout cumulative deltas. The local SQLite cache keeps project_path and normalized project/model/session metadata for local filtering—never prompts, chat text, auth.json, API keys, or browser cookies. Layer 2 (Stripped-path event transport): in Mode A (Hosted VPS Hub + PC Auto-Push), openbill/pusher.py strips project_path and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over gzip and enforced Bearer auth; in Mode B (Local Hub + Headless VPS Collector), /api/v1/collector/events returns individual sanitized usage events with project_path blanked and quota payloads (rejecting dashboard routes). Layer 3 (Hub-side aggregation and UI): dashboard totals, grouped breakdowns, and estimated spend are computed inside the Hub (openbill/aggregator.py) and served to the zero-build vanilla ES modules and SVG dashboard. Documented collector deployment restricts remote access to 127.0.0.1 plus SSH tunnel or Tailscale with Bearer auth.
       </desc>
 
       <defs>
@@ -113,15 +113,15 @@
 
       <!-- Dashed Boundary Divider: Local -> Remote -->
       <line x1="482" y1="14" x2="482" y2="196" stroke="#9A4D1A" stroke-width="1.5" stroke-dasharray="5 4" />
-      <rect x="404" y="194" width="156" height="22" rx="3" fill="#FFFFFF" stroke="#9A4D1A" stroke-width="1" />
-      <text x="482" y="209" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">
-        STRIPS project_path
+      <rect x="382" y="194" width="200" height="22" rx="3" fill="#FFFFFF" stroke="#9A4D1A" stroke-width="1" />
+      <text x="482" y="209" text-anchor="middle" fill="#9A4D1A" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">
+        STRIPS / BLANKS project_path
       </text>
 
       <!-- Arrow 3 -> 4 crossing boundary -->
       <line x1="454" y1="111" x2="498" y2="111" stroke="#145846" stroke-width="1.75" marker-end="url(#ob-arrow-accent)" />
 
-      <!-- Layer 2: PC Auto-Push -->
+      <!-- Layer 2: Stripped-Path Event Transport -->
       <rect
         x="500"
         y="12"
@@ -137,24 +137,25 @@
         y="35"
         fill="#145846"
         font-family="IBM Plex Mono, ui-monospace, monospace"
-        font-size="11.5"
+        font-size="11"
         font-weight="600"
-        letter-spacing="0.03em"
+        letter-spacing="0.02em"
       >
-        LAYER 2 · AUTO-PUSH
+        LAYER 2 · EVENT TRANSPORT
       </text>
       <rect x="514" y="50" width="170" height="122" rx="6" fill="#FFFFFF" stroke="#145846" stroke-width="1.5" />
-      <text x="599" y="74" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">openbill/pusher.py</text>
-      <line x1="526" y1="86" x2="672" y2="86" stroke="#DCE2DE" stroke-width="1" />
-      <text x="599" y="106" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Sanitized Events</text>
-      <text x="599" y="123" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">counts, model, name,</text>
-      <text x="599" y="137" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">session ID, quota</text>
-      <text x="599" y="159" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">gzip + Bearer token</text>
+      <text x="599" y="72" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600">pusher.py / collector</text>
+      <line x1="526" y1="83" x2="672" y2="83" stroke="#DCE2DE" stroke-width="1" />
+      <text x="599" y="102" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Sanitized Events</text>
+      <text x="599" y="119" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.8">counts, model, name,</text>
+      <text x="599" y="133" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.8">session ID, quota</text>
+      <text x="599" y="150" text-anchor="middle" fill="#145846" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">Bearer · gzip (push)</text>
+      <text x="599" y="164" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="9.5">127.0.0.1 / SSH / TS</text>
 
       <!-- Arrow 4 -> 5 -->
       <line x1="684" y1="111" x2="714" y2="111" stroke="#145846" stroke-width="1.75" marker-end="url(#ob-arrow-accent)" />
 
-      <!-- Layer 3: VPS Collector / Remote Hub -->
+      <!-- Layer 3: Hub Aggregation & Dashboard UI -->
       <rect
         x="716"
         y="12"
@@ -170,18 +171,18 @@
         y="35"
         fill="#145846"
         font-family="IBM Plex Mono, ui-monospace, monospace"
-        font-size="11.5"
+        font-size="11"
         font-weight="600"
-        letter-spacing="0.03em"
+        letter-spacing="0.02em"
       >
-        LAYER 3 · VPS COLLECTOR / HUB
+        LAYER 3 · HUB AGGREGATION
       </text>
       <rect x="730" y="50" width="224" height="122" rx="6" fill="#FFFFFF" stroke="#0F6A4A" stroke-width="1.5" />
-      <text x="842" y="74" text-anchor="middle" fill="#0F6A4A" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700">Aggregated Hub &amp; UI</text>
+      <text x="842" y="74" text-anchor="middle" fill="#0F6A4A" font-family="Source Sans 3, sans-serif" font-size="13.5" font-weight="700">Hub &amp; Dashboard UI</text>
       <line x1="742" y1="86" x2="942" y2="86" stroke="#DCE2DE" stroke-width="1" />
-      <text x="842" y="106" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">Token/cost summaries</text>
-      <text x="842" y="123" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10.5">&amp; quota percentages</text>
-      <text x="842" y="143" text-anchor="middle" fill="#18231F" font-family="IBM Plex Mono, monospace" font-size="10.5">127.0.0.1 + SSH / Tailscale</text>
+      <text x="842" y="106" text-anchor="middle" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="12.5" font-weight="600">aggregator.py totals</text>
+      <text x="842" y="123" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10.2">breakdowns &amp; est. spend</text>
+      <text x="842" y="143" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, monospace" font-size="10">collector rejects UI routes</text>
       <text x="842" y="160" text-anchor="middle" fill="#0F6A4A" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600">Vanilla ES mod + SVG</text>
 
       <!-- Bottom Excluded Data Strip -->
@@ -223,13 +224,13 @@
         font-family="Source Sans 3, sans-serif"
         font-size="13"
       >
-        <tspan font-weight="600">Local only (stripped by pusher.py):</tspan> project_path is retained inside local SQLite for filtering, never transmitted remotely
+        <tspan font-weight="600">Local only (stripped/blanked in transit):</tspan> project_path stays inside local SQLite for filtering; pusher.py &amp; /api/v1/collector/events send sanitized events only
       </text>
     </svg>
   </div>
 
   <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
     <strong class="font-medium text-[var(--ink)]">3-layer privacy architecture:</strong>{' '}
-    Layer 1 keeps <code>project_path</code> and normalized metadata inside local SQLite (<code>~/.openbill/openbill_cache.db</code>) without reading prompts or credentials; Layer 2 (<code>openbill/pusher.py</code>) strips <code>project_path</code> before sending sanitized events via gzip + Bearer token; Layer 3 serves aggregated token/cost summaries and quota percentages strictly over <code>127.0.0.1</code> + SSH tunnel or Tailscale.
+    Layer 1 keeps <code>project_path</code> and normalized metadata inside local SQLite (<code>~/.openbill/openbill_cache.db</code>) without reading prompts or credentials; Layer 2 strips or blanks <code>project_path</code> across both PC auto-push (<code>openbill/pusher.py</code>, gzip + enforced Bearer auth) and the headless collector (<code>/api/v1/collector/events</code>, rejecting dashboard routes) to transmit sanitized usage events &amp; quota snapshots; Layer 3 computes dashboard totals, grouped breakdowns, and estimated spend inside the Hub (<code>openbill/aggregator.py</code>), with documented collector access restricted to <code>127.0.0.1</code> + SSH tunnel or Tailscale plus Bearer auth.
   </figcaption>
 </figure>

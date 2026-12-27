@@ -226,13 +226,13 @@ export const OPENBILL_STUDY: FlagshipCaseStudy = {
   accessNote:
     'All displayed telemetry charts use a synthetic demonstration fixture. Cost figures represent estimated spend from public pricing tables, not official provider billing.',
   disclaimer:
-    'Zero credential scraping (never reads auth.json, API keys, or browser cookies). Local SQLite keeps project_path for local filtering; openbill/pusher.py strips project_path before pushing sanitized events; VPS collector serves aggregated summaries only.',
+    'Zero credential scraping (never reads auth.json, API keys, or browser cookies). Local SQLite keeps project_path for local filtering; both openbill/pusher.py (Mode A) and /api/v1/collector/events (Mode B) strip/blank project_path and transmit sanitized usage events & quota snapshots (never prompts or raw file paths); dashboard aggregation runs inside the Hub (aggregator.py).',
   summary:
     'A lightweight telemetry daemon and dashboard built with pure Python 3.10+ stdlib, an incremental SQLite cache (~30 MB RAM, <100 ms start), and a zero-build vanilla ES modules + SVG UI—monitoring 5 AI coding agents across PC and VPS.',
   highlights: [
     'Monitors Claude Code, OpenAI Codex, Antigravity, OpenCode, and Oh-My-Pi across local PC and remote VPS nodes.',
     'Prevents double-counting via per-message-ID deduplication (Claude Code streaming JSONL chunks) and per-rollout cumulative delta tracking across sessions (OpenAI Codex — duplicate/non-increasing snapshots ignored inside a rollout; new rollout starts fresh at 0).',
-    '3-layer privacy boundary: local SQLite stores project_path for filtering; pusher.py strips project_path and sends sanitized events over gzip + Bearer token; VPS collector serves aggregated summaries over 127.0.0.1 + SSH tunnel or Tailscale.',
+    '3-layer privacy boundary: local SQLite keeps project_path for filtering; pusher.py (gzip + enforced Bearer auth) and headless collector /api/v1/collector/events strip/blank project_path and transmit sanitized usage events & quota snapshots; dashboard aggregation runs inside the Hub (aggregator.py), with collector access restricted to 127.0.0.1 + SSH tunnel or Tailscale.',
   ],
   metrics: validateMetrics(
     [

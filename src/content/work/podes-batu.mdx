@@ -151,7 +151,8 @@ Public village-level data arrives as wide spreadsheets and CSV tables designed f
 Work on this project spans two clearly separated phases verified in Git history:
 
 - **BPS Kota Batu Internship (28 Jul – 29 Sep 2025):** Built the 24-village PODES 2024 React analytics dashboard frontend, cleaned raw village-level CSV exports into structured JSON, built interactive charts/maps, and aligned Express.js REST API contracts, filtering semantics, response schemas, and error handling with my backend teammate ([QAmatAS/Backend-PODES#1](https://github.com/QAmatAS/Backend-PODES/pull/1) and [QAmatAS/Frontend-PODES#1](https://github.com/QAmatAS/Frontend-PODES/pull/1)).
-- **Independent Portfolio Continuation (2026 — commits `de04bf5`, `0234714`, `d34cee1`, `f3dea86`):** Expanded coverage to **36 indicators across 5 categories including IKG**, consolidated definitions into single-source-of-truth modules (`shared/podesCatalog.json` and `shared/podesEngine.js`), fixed production map tiles (Helmet `Referrer-Policy` + Esri GIS basemaps), resolved serverless dataset/cache headers, and applied BPS Kota Batu visual styling on `podesbatu.haikalathaya.cv`.
+- **Post-Internship Deployment Fix (Oct 2025 — commit `f3dea86`, 8 Oct 2025):** Relocated PODES JSON datasets into `api/data/` for reliable Vercel serverless path resolution.
+- **Independent Portfolio Continuation (Dec 2026 — commits `de04bf5`, `34dba4f`, `0234714`, `d34cee1`):** Consolidated definitions into single-source-of-truth modules (`shared/podesCatalog.json` and `shared/podesEngine.js`, initially `31` indicators across `4` categories), integrated the collaborative QAmatAS IKG module and updated education dataset (`36` indicators across `5` categories), fixed production map tiles (Helmet `Referrer-Policy` + Esri GIS basemaps), scoped content-hashed BPS logo caching to `/assets`, and applied BPS Kota Batu visual styling on `podesbatu.haikalathaya.cv`.
 
 ## 4. Architecture & Engineering Decisions
 
@@ -214,11 +215,12 @@ Because PODES data feeds public-sector analysis, correctness checks focused on *
 
 ### Real Production Defects & Continuation Commits
 
-Verified **2026 independent portfolio continuation** commits from `Website-PODES-Batu-2024` document concrete engine unification and deployment fixes:
+Verified commits from `Website-PODES-Batu-2024` separate the October 2025 post-internship deployment fix from the December 2026 independent portfolio continuation:
 
-- **Shared catalog, 36 indicators & engine consolidation (commit `de04bf5`):** Consolidated indicator metadata and null-safe aggregation into `shared/podesCatalog.json` and `shared/podesEngine.js`, expanding coverage to 36 indicators across 5 categories including IKG.
-- **Production map tiles blocked by Helmet `Referrer-Policy` (commit `0234714`):** Default Helmet referrer headers caused production basemap tile servers to block requests → fixed by configuring `Referrer-Policy: strict-origin-when-cross-origin` and migrating basemaps to watermark-free Esri GIS tiles (Topo, Street, Light Gray, Satellite).
-- **Serverless dataset resolution & static asset cache scoping (commits `f3dea86`, `d34cee1`):** Fixed serverless file lookup failures by relocating PODES JSON datasets into `api/data/`, and eliminated stale BPS logo caching by content-hashing the SVG through Vite and scoping immutable cache headers strictly to `/assets`.
+- **Serverless dataset resolution (Oct 2025 — commit `f3dea86`, 8 Oct 2025):** Post-internship deployment fix relocating PODES JSON datasets into `api/data/` for reliable Vercel serverless path resolution.
+- **Shared catalog & engine consolidation (Dec 2026 — commit `de04bf5`):** Consolidated indicator metadata and null-safe aggregation into `shared/podesCatalog.json` and `shared/podesEngine.js` (initially `31` indicators across `4` categories).
+- **Collaborative QAmatAS IKG & education integration (Dec 2026 — commit `34dba4f`):** Integrated the collaborative QAmatAS IKG module and updated education dataset, expanding the unified catalog to **`36` indicators across `5` categories**.
+- **BPS Kota Batu styling, Esri GIS basemap & asset cache fixes (Dec 2026 — commits `0234714`, `d34cee1`):** Applied BPS Kota Batu visual styling, fixed production map tiles blocked by default Helmet referrer headers (`Referrer-Policy: strict-origin-when-cross-origin` + Esri GIS Topo, Street, Light Gray, and Satellite tiles), and eliminated stale BPS logo caching by content-hashing the SVG through Vite with immutable cache headers scoped strictly to `/assets`.
 
 ### Key Limitations & Scope Boundaries
 

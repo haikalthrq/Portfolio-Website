@@ -29,7 +29,7 @@ const VERIFICATION_PRINCIPLES = [
   {
     title: 'Operational isolation & zero credential scraping',
     detail:
-      'Telemetry and monitoring tools (such as OpenBill) collect only minimal numeric summaries and avoid reading auth.json, API keys, or browser cookies, while login-protected products pair with public architectural showcases.',
+      'Telemetry and monitoring tools (such as OpenBill) strip or blank sensitive local paths in transit, transmit sanitized usage events and quota snapshots under Bearer auth, and avoid reading auth.json, API keys, or browser cookies, while login-protected products pair with public architectural showcases.',
   },
 ] as const;
 
@@ -272,12 +272,21 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                     <code>QAmatAS/Frontend-PODES#1</code>).
                   </li>
                   <li>
-                    <strong>Independent Portfolio Continuation (2026):</strong> Expanded to{' '}
-                    <strong>36 indicators across 5 categories</strong> including IKG, consolidated
-                    into <code>shared/podesCatalog.json</code> / <code>shared/podesEngine.js</code>{' '}
-                    preserving <code>0</code> vs <code>N/A</code> semantics, and fixed production
-                    Esri GIS map tiles (commits <code>de04bf5</code>, <code>0234714</code>,{' '}
-                    <code>d34cee1</code>, <code>f3dea86</code>).
+                    <strong>Post-Internship Deployment (Oct 2025):</strong> Relocated PODES JSON
+                    datasets into <code>api/data/</code> for reliable Vercel serverless path
+                    resolution (commit <code>f3dea86</code>, 8 Oct 2025).
+                  </li>
+                  <li>
+                    <strong>Independent Portfolio Continuation (Dec 2026):</strong> Consolidated
+                    definitions into <code>shared/podesCatalog.json</code> /{' '}
+                    <code>shared/podesEngine.js</code> (initially 31 indicators across 4 categories;
+                    commit <code>de04bf5</code>), integrated the collaborative QAmatAS IKG module
+                    and updated education dataset to reach{' '}
+                    <strong>36 indicators across 5 categories</strong> preserving <code>0</code> vs{' '}
+                    <code>N/A</code> semantics (commit <code>34dba4f</code>), and applied BPS Kota
+                    Batu visual styling, Helmet <code>Referrer-Policy</code> / Esri GIS basemap
+                    fixes, and content-hashed logo caching (commits <code>0234714</code>,{' '}
+                    <code>d34cee1</code>).
                   </li>
                   <li>
                     Deployed independently as a personal portfolio demo (not an official BPS portal):{' '}
@@ -436,11 +445,15 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                 (zero external dependencies, ~30 MB RAM, &lt;100 ms startup). Monitors 5 AI coding
                 agents across PC and VPS nodes with per-message-ID deduplication and per-rollout
                 cumulative deltas across sessions. 3-layer privacy boundary: local SQLite keeps{' '}
-                <code>project_path</code> for filtering; <code>openbill/pusher.py</code> strips{' '}
-                <code>project_path</code> and sends sanitized events over gzip + Bearer token; VPS
-                collector serves aggregated summaries over <code>127.0.0.1</code> + SSH tunnel or
-                Tailscale with <strong>zero credential scraping</strong> (estimated spend only, not
-                official provider billing).
+                <code>project_path</code> for filtering; both <code>openbill/pusher.py</code>{' '}
+                (Mode A, gzip + enforced Bearer auth) and the headless collector{' '}
+                <code>/api/v1/collector/events</code> (Mode B) strip or blank{' '}
+                <code>project_path</code> and transmit sanitized usage events &amp; quota snapshots
+                (never prompts, raw file paths, or credentials); dashboard aggregation runs inside
+                the Hub (<code>aggregator.py</code>), with documented collector access restricted to{' '}
+                <code>127.0.0.1</code> + SSH tunnel or Tailscale with Bearer auth and{' '}
+                <strong>zero credential scraping</strong> (estimated spend only, not official
+                provider billing).
               </p>
               <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a

@@ -91,6 +91,20 @@ function assert(cond, msg) {
   if (!cond) failures.push(msg);
 }
 
+async function safeGoto(page, url, opts) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await page.goto(url, opts);
+    } catch (err) {
+      if (attempt < 2 && String(err?.message || err).includes('ERR_NETWORK_CHANGED')) {
+        await page.waitForTimeout(250);
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 const { server, baseUrl } = await startStaticServer();
 const browser = await chromium.launch();
 
@@ -110,7 +124,7 @@ try {
         if (m.type() === 'error') pageErrors.push(`console.error: ${m.text()}`);
       });
 
-      const resp = await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+      const resp = await safeGoto(page, `${baseUrl}${route}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts?.ready);
 
       assert(resp?.status() === 200, `${route} @ ${vp.width}px: HTTP ${resp?.status()}`);
@@ -257,7 +271,7 @@ try {
   for (const route of ROUTES) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
     const page = await context.newPage();
-    const resp = await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
+    const resp = await safeGoto(page, `${baseUrl}${route}`, { waitUntil: 'load' });
     assert(resp?.status() === 200, `${route} [no-JS]: HTTP ${resp?.status()}`);
     const noJs = await page.evaluate(() => ({
       buttonCount: document.querySelectorAll('button').length,
@@ -276,7 +290,7 @@ try {
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await safeGoto(page, `${baseUrl}/`, { waitUntil: 'networkidle' });
 
     const inspectBtn = page.locator('button[aria-pressed]').first();
     await inspectBtn.waitFor({ state: 'visible', timeout: 5000 });
@@ -302,7 +316,7 @@ try {
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await page.goto(`${baseUrl}/about#cv`, { waitUntil: 'networkidle' });
+    await safeGoto(page, `${baseUrl}/about#cv`, { waitUntil: 'networkidle' });
     const motionAudit = await page.evaluate(() => {
       const matchesReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const link = document.querySelector('a.interactive-link, header a');

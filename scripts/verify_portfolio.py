@@ -2,9 +2,10 @@
 """Deterministic portfolio verifier for Haikal Thoriq Athaya's Portfolio-Website.
 
 Checks:
-1. Zero PII / secret leaks across ALL Git-tracked text files (including dotfiles
-   like .gitignore, root docs, scripts/, .github/, configs, src/, public/) and
-   dist/ (if built), plus PNG text-chunk metadata inspection on tracked PNGs.
+1. Zero PII / secret leaks across EVERY Git-tracked text file (unconditionally,
+   including dotfiles, lockfiles, configs, scripts, workflows, src/, public/)
+   plus built dist/ text artifacts, and full PNG text-chunk metadata inspection
+   (tEXt, zTXt, uncompressed and zlib-compressed iTXt).
 2. Zero local workstation host-path leaks in tracked files and dist/.
 3. Hard factual guardrails from GOAL.md (never mislabel OpenBill as Node.js;
    no v1 scope creep into private Antares or dead /lab /writing routes).
@@ -24,28 +25,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 SCAN_DIRS = ["src", "public", "dist", "scripts", ".github"]
-ROOT_DOCS = ["GOAL.md", "AGENTS.md", "CLAUDE.md", "README.md", "package.json", "astro.config.mjs", "tsconfig.json", ".gitignore"]
-TEXT_EXTENSIONS = {
-    ".astro",
+ROOT_DOCS = [
+    "GOAL.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "package.json",
+    "astro.config.mjs",
+    "tsconfig.json",
+    ".gitignore",
+]
+DIST_TEXT_EXTENSIONS = {
     ".css",
     ".html",
     ".js",
     ".json",
-    ".jsx",
-    ".md",
-    ".mdx",
     ".mjs",
-    ".py",
-    ".sh",
     ".svg",
-    ".ts",
-    ".tsx",
     ".txt",
     ".xml",
-    ".yaml",
-    ".yml",
 }
-TEXT_FILENAMES = {".gitignore", ".editorconfig", "CNAME", "LICENSE"}
 
 # --- BEGIN SELF-EXEMPT REGEX DEFINITIONS ---
 PII_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -64,6 +63,13 @@ FORBIDDEN_V1_LINKS_RE = re.compile(r'href=["\']/(lab|writing)(?:[/"\']|#)', re.I
 ANTARES_RE = re.compile(r"\bproject[\-\s]?antares\b|\bantares\b", re.IGNORECASE)
 # --- END SELF-EXEMPT REGEX DEFINITIONS ---
 
+_EXEMPT_START = "# --- BEGIN " + "SELF-EXEMPT REGEX DEFINITIONS ---"
+_EXEMPT_END = "# --- END " + "SELF-EXEMPT REGEX DEFINITIONS ---"
+_EXEMPT_BLOCK_RE = re.compile(
+    rf"^{re.escape(_EXEMPT_START)}\n.*?^{re.escape(_EXEMPT_END)}$",
+    flags=re.MULTILINE | re.DOTALL,
+)
+
 
 def load_local_denylist() -> list[tuple[str, re.Pattern[str]]]:
     denylist_path = ROOT / ".runtime" / "pii-denylist.txt"
@@ -79,17 +85,22 @@ def load_local_denylist() -> list[tuple[str, re.Pattern[str]]]:
 
 
 def strip_self_regex_block(content: str) -> str:
-    """Strip ONLY the explicit regex-definition block inside verify_portfolio.py."""
-    return re.sub(
-        r"# --- BEGIN SELF-EXEMPT REGEX DEFINITIONS ---.*?# --- END SELF-EXEMPT REGEX DEFINITIONS ---",
-        "",
-        content,
-        flags=re.DOTALL,
-    )
+    """Strip ONLY the anchored standalone regex-definition block inside verify_portfolio.py."""
+    return _EXEMPT_BLOCK_RE.sub("", content, count=1)
+
+
+def is_binary_file(path: Path) -> bool:
+    """Return True if a file contains NUL bytes in its first 8 KiB (binary asset)."""
+    try:
+        with path.open("rb") as fh:
+            sample = fh.read(8192)
+    except OSError:
+        return True
+    return b"\x00" in sample
 
 
 def extract_png_text_metadata(png_path: Path) -> str:
-    """Extract tEXt / zTXt / iTXt chunk payloads from a PNG file for PII/path auditing."""
+    """Extract tEXt, zTXt, and iTXt (both uncompressed and zlib-compressed) PNG chunks."""
     data = png_path.read_bytes()
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         return ""
@@ -100,17 +111,41 @@ def extract_png_text_metadata(png_path: Path) -> str:
         ctype = data[pos + 4 : pos + 8]
         payload = data[pos + 8 : pos + 8 + length]
         pos += 12 + length
-        if ctype in {b"tEXt", b"iTXt"}:
-            chunks.append(payload.decode("utf-8", errors="ignore"))
+        if ctype == b"tEXt":
+            chunks.append(payload.decode("latin1", errors="ignore"))
         elif ctype == b"zTXt":
             nul = payload.find(b"\x00")
-            if nul != -1 and nul + 2 < len(payload):
+            if nul != -1 and nul + 2 <= len(payload):
                 key = payload[:nul].decode("latin1", errors="ignore")
                 try:
                     val = zlib.decompress(payload[nul + 2 :]).decode("utf-8", errors="ignore")
                 except zlib.error:
                     val = ""
                 chunks.append(f"{key}:{val}")
+        elif ctype == b"iTXt":
+            # Format: keyword\0 comp_flag(1) comp_method(1) lang_tag\0 translated_kw\0 text
+            nul1 = payload.find(b"\x00")
+            if nul1 == -1 or nul1 + 3 > len(payload):
+                continue
+            key = payload[:nul1].decode("latin1", errors="ignore")
+            comp_flag = payload[nul1 + 1]
+            rest = payload[nul1 + 3 :]
+            nul2 = rest.find(b"\x00")
+            if nul2 == -1:
+                continue
+            rest = rest[nul2 + 1 :]
+            nul3 = rest.find(b"\x00")
+            if nul3 == -1:
+                continue
+            text_bytes = rest[nul3 + 1 :]
+            if comp_flag == 1:
+                try:
+                    text_val = zlib.decompress(text_bytes).decode("utf-8", errors="ignore")
+                except zlib.error:
+                    text_val = ""
+            else:
+                text_val = text_bytes.decode("utf-8", errors="ignore")
+            chunks.append(f"{key}:{text_val}")
     return "\n".join(chunks)
 
 
@@ -120,24 +155,28 @@ def iter_scan_files() -> tuple[list[Path], list[Path]]:
     text_files: list[Path] = []
     png_files: list[Path] = []
 
-    def add(p: Path) -> None:
+    def add(p: Path, *, tracked: bool = False) -> None:
         if not p.is_file():
             return
         if ".git" in p.parts or "node_modules" in p.parts or ".runtime" in p.parts:
-            return
-        if p.name == "package-lock.json":
             return
         if p.suffix.lower() == ".png":
             if p not in seen_png:
                 seen_png.add(p)
                 png_files.append(p)
             return
-        if p.suffix.lower() in TEXT_EXTENSIONS or p.name in TEXT_FILENAMES:
+        if tracked:
+            if not is_binary_file(p) and p not in seen_text:
+                seen_text.add(p)
+                text_files.append(p)
+            return
+        # Untracked / built artifacts in dist/ or scan dirs
+        if p.suffix.lower() in DIST_TEXT_EXTENSIONS or not is_binary_file(p):
             if p not in seen_text:
                 seen_text.add(p)
                 text_files.append(p)
 
-    # 1. Include all Git-tracked files
+    # 1. Unconditionally include EVERY Git-tracked text and PNG file
     try:
         proc = subprocess.run(
             ["git", "-C", str(ROOT), "ls-files", "-z"],
@@ -148,19 +187,19 @@ def iter_scan_files() -> tuple[list[Path], list[Path]]:
         if proc.returncode == 0:
             for raw in proc.stdout.decode("utf-8", errors="ignore").split("\0"):
                 if raw:
-                    add(ROOT / raw)
+                    add(ROOT / raw, tracked=True)
     except OSError:
         pass
 
-    # 2. Include untracked & built files in root docs and scan dirs
+    # 2. Also include untracked / built files in root docs and scan dirs
     for name in ROOT_DOCS:
-        add(ROOT / name)
+        add(ROOT / name, tracked=True)
     for rel_dir in SCAN_DIRS:
         base = ROOT / rel_dir
         if not base.exists():
             continue
         for path in sorted(base.rglob("*")):
-            add(path)
+            add(path, tracked=False)
 
     return sorted(text_files), sorted(png_files)
 
@@ -216,7 +255,7 @@ def main() -> int:
             if ANTARES_RE.search(content):
                 errors.append(f"Scope error [private Antares referenced in v1 site] in {rel}")
 
-    # Inspect PNG text-chunk metadata for PII or host paths
+    # Inspect PNG text-chunk metadata (tEXt, zTXt, uncompressed + compressed iTXt)
     for png_path in png_files:
         rel = png_path.relative_to(ROOT)
         meta_text = extract_png_text_metadata(png_path)

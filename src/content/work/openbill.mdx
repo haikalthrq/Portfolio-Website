@@ -13,7 +13,7 @@ disclaimer: "Estimated spend values derive from public token pricing tables and 
 role:
   - "Architected zero-dependency pure Python 3.10+ stdlib daemon, incremental SQLite cache, and zero-build vanilla ES modules/SVG dashboard"
   - "Implemented 5 local log parsers with per-message-ID deduplication and per-rollout cumulative delta accounting across sessions"
-  - "Designed 3-layer privacy boundary (local SQLite metadata, pusher.py stripping project_path, and Bearer-protected VPS collector), toggleable CLI quota probes, and unit test suites"
+  - "Designed 3-layer privacy boundary (local SQLite cache retaining project_path locally, sanitized usage-event push/pull with project_path stripped or blanked, and Hub-side aggregation with Bearer auth), toggleable CLI quota probes, and unit test suites"
 links:
   repo: "https://github.com/haikalthrq/OpenBill"
 lastVerified: "2026-12-26"
@@ -84,20 +84,20 @@ OpenBill is an independent open-source tool designed, implemented, and tested en
 
 - **5 pure Python 3.10+ stdlib parsers** under `openbill/parsers/` (`claude.py`, `codex.py`, `antigravity.py`, `opencode.py`, `ohmypi.py`) covering Claude Code, OpenAI Codex, Antigravity, OpenCode, and Oh-My-Pi.
 - **Aggregation & incremental storage** (`openbill/aggregator.py`, `openbill/storage.py`) backed by `~/.openbill/openbill_cache.db`, keyed on file `mtime` and byte size so unchanged histories are skipped at startup.
-- **3-layer privacy & multi-node transport** (`openbill/auth.py`, `openbill/pusher.py`): keeps `project_path` strictly in local SQLite for local filtering, strips `project_path` during PC auto-push before sending gzip + Bearer sanitized events, and serves aggregated summaries from the VPS collector / hub.
+- **3-layer privacy & multi-node transport** (`openbill/auth.py`, `openbill/pusher.py`, `openbill/server.py`): keeps `project_path` strictly in local SQLite for local filtering; both PC auto-push (`pusher.py`) and the headless VPS collector (`/api/v1/collector/events`) blank or strip `project_path` and transmit sanitized usage events & quota snapshots under Bearer auth, while dashboard aggregation runs inside the Hub (`aggregator.py`).
 - **Zero-build browser dashboard** rendered with vanilla ES modules and crisp inline SVG charts—requiring zero bundler or package installation step.
 
 ## 4. Architecture & Engineering Decisions
 
-Every byte follows an explicit **3-layer privacy and transport boundary** between raw local logs, sanitized auto-push events, and aggregated collector summaries:
+Every byte follows an explicit **3-layer privacy and transport boundary** across local SQLite storage, stripped-path event transport, and Hub-side dashboard aggregation:
 
 <OpenBillPrivacyFlowDiagram />
 
 ### Exact 3-Layer Privacy & Transport Boundary
 
 1. **Layer 1 — Local SQLite cache (user's machine):** The 5 stdlib parsers read documented local log formats (plus optional official CLI quota probes cached for **5 minutes**, toggleable **OFF**) and write normalized usage records into `~/.openbill/openbill_cache.db` (keyed by `mtime + size`, `~30 MB` RAM, `<100 ms` startup). Local SQLite **stores `project_path`** and normalized project/model/session metadata strictly for local filtering—**never prompts, chat text, `auth.json`, API keys, or browser cookies**.
-2. **Layer 2 — PC auto-push (`openbill/pusher.py`):** Explicitly **strips `project_path`** before remote transmission and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over **gzip + Bearer token**.
-3. **Layer 3 — VPS collector / remote hub:** Serves **aggregated token/cost summaries and quota percentages** over **`127.0.0.1` + SSH tunnel** or **Tailscale** with Bearer auth (zero credential scraping, zero raw file paths or prompt content) to the zero-build vanilla ES modules + inline SVG dashboard, which labels all dollar values as **estimated spend**.
+2. **Layer 2 — Stripped-path event transport (Mode A & Mode B):** Both remote paths transmit **sanitized usage events** (token counts, model, project name, session ID, timestamps) and quota snapshots—never prompts, raw file paths, or credentials. In **Mode A (Hosted VPS Hub + PC Auto-Push)**, `openbill/pusher.py` strips `project_path` and pushes over **gzip + enforced Bearer auth**. In **Mode B (Local Hub + Headless VPS Collector)**, `/api/v1/collector/events` returns individual sanitized usage events with `project_path` blanked and quota payloads (rejecting dashboard routes in collector mode).
+3. **Layer 3 — Hub-side aggregation & dashboard UI:** Dashboard totals, grouped breakdowns, and estimated spend are computed inside the **Hub** (`openbill/aggregator.py`, `openbill/server.py`) and served to the zero-build vanilla ES modules + inline SVG dashboard, which labels all dollar values as **estimated spend**. Documented deployment secures remote collector access via **Bearer auth** over **`127.0.0.1` + SSH tunnel** or **Tailscale**.
 
 ### Message-ID Deduplication Example (Claude Code Synthetic Fixture)
 
@@ -138,7 +138,7 @@ While per-rollout cumulative delta logic guards OpenAI Codex snapshots (`openbil
 ### Key Engineering Trade-Offs
 
 - **Pure stdlib vs. third-party frameworks:** Avoiding external packages eliminates supply-chain maintenance and keeps cold startup under `100 ms` across both developer laptops and small VPS hosts.
-- **Stripped-path push & aggregated hub vs. centralized log shipping:** Retaining `project_path` only inside local SQLite while stripping it in `openbill/pusher.py` preserves fast local filtering without leaking workstation directory structures or conversation history to remote nodes.
+- **Stripped-path event transport & Hub-side aggregation vs. centralized log shipping:** Retaining `project_path` only inside local SQLite while stripping or blanking it across both `openbill/pusher.py` and `/api/v1/collector/events` preserves fast local filtering and full Hub-side aggregation (`aggregator.py`) without leaking workstation directory structures or conversation history to remote nodes.
 - **Estimated spend vs. official billing:** Mapping token counts against public pricing tables gives immediate day-to-day visibility across 5 tools, at the cost of approximate pricing when providers adjust tiers or cache discounts.
 
 ## 5. Evaluation, Defects & Limitations
@@ -147,7 +147,7 @@ While per-rollout cumulative delta logic guards OpenAI Codex snapshots (`openbil
 
 - **Zero credential scraping:** OpenBill never reads `auth.json`, API keys, browser cookies, or OS keychains.
 - **Toggleable CLI quota probes:** Official CLI probes are cached for **5 minutes** and can be disabled cleanly when offline or restricted.
-- **Minimal transport exposure:** `openbill/pusher.py` strips `project_path` and sends sanitized events over **gzip + Bearer token**; the VPS collector / hub serves aggregated token/cost summaries and quota percentages strictly over **`127.0.0.1` + SSH tunnel** or **Tailscale**.
+- **Minimal transport exposure:** Both `openbill/pusher.py` (Mode A, gzip + enforced Bearer auth) and the headless collector endpoint `/api/v1/collector/events` (Mode B) strip or blank `project_path` and transmit sanitized usage events & quota snapshots (never prompts, raw file paths, or credentials); dashboard aggregation runs inside the Hub (`aggregator.py`), with documented collector access restricted to **`127.0.0.1` + SSH tunnel** or **Tailscale** plus Bearer auth.
 - **Estimated spend ≠ official provider invoices:** All cost summaries represent *estimated spend* calculated from public token pricing tables and must never be treated as binding invoices.
 
 ### Real Operational Defects & Regression Verification
@@ -182,7 +182,7 @@ Core accounting invariants, API schemas, push/auth protections, and quota cachin
       </tr>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_push_and_auth.py" target="_blank" rel="noopener noreferrer"><code>tests/test_push_and_auth.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>
-        <td>Bearer token enforcement, <code>project_path</code> stripping on push, and aggregated collector payloads.</td>
+        <td>Session and Bearer authentication, push ingestion, duplicate-event deduplication, dashboard totals, filtering, and quota handling.</td>
       </tr>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_quotas.py" target="_blank" rel="noopener noreferrer"><code>tests/test_quotas.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>
