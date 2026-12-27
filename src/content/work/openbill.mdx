@@ -12,8 +12,8 @@ accessNote: "Full source code and deterministic unit tests are open source on Gi
 disclaimer: "Estimated spend values derive from public token pricing tables and are distinct from official provider invoices. Zero credential scraping: never reads auth.json, API keys, browser cookies, or keychains."
 role:
   - "Architected zero-dependency pure Python 3.10+ stdlib daemon, incremental SQLite cache, and zero-build vanilla ES modules/SVG dashboard"
-  - "Implemented 5 local log parsers with per-message-ID deduplication and cumulative delta + session-reset accounting"
-  - "Designed Bearer-protected counts-only VPS collector, toggleable official CLI quota probes, and automated unit test suites"
+  - "Implemented 5 local log parsers with per-message-ID deduplication and per-rollout cumulative delta accounting across sessions"
+  - "Designed 3-layer privacy boundary (local SQLite metadata, pusher.py stripping project_path, and Bearer-protected VPS collector), toggleable CLI quota probes, and unit test suites"
 links:
   repo: "https://github.com/haikalthrq/OpenBill"
 lastVerified: "2026-12-26"
@@ -32,9 +32,9 @@ metrics:
     label: "Overcount avoided (synthetic Codex fixture)"
     value: "23,500"
     sampleSize: 4
-    sampleUnit: "synthetic Codex cumulative snapshots (verified total 14,700 vs naive sum 38,200; overcount avoided: 23,500)"
-    scope: "Monotonic delta tracking with idle-poll suppression and counter-drop session reset detection"
-    method: "Deterministic cumulative delta check over openbill-synthetic-fixture.json"
+    sampleUnit: "synthetic Codex cumulative snapshots across rollout-a and rollout-b (verified total 14,700 vs naive sum 38,200; overcount avoided: 23,500)"
+    scope: "Per-rollout cumulative delta tracking across sessions (duplicate/non-increasing snapshots ignored inside rollout-a; new rollout-b starts fresh at 0)"
+    method: "Arithmetic verification over illustrative synthetic per-rollout cumulative fixture (mirrors OpenBill tests/test_parsers.py::test_codex_parser_deltas_and_rate_limits)"
     sourceUrl: "https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py"
     limitation: "Synthetic demonstration fixture (openbill-synthetic-fixture.json), not live user telemetry or official provider billing."
   - id: "openbill_runtime_footprint"
@@ -62,11 +62,11 @@ export const dedupEvents = fixture.message_dedup_example.events;
 
 **Guiding question:** *How do you track AI coding agent usage across machines without double-counting or scraping secrets?*
 
-Engineers working across a local PC and a remote VPS often run several AI coding agents in parallel. Each tool writes telemetry differently: some append per-message JSONL records that are re-read across polling cycles, while others emit running cumulative session totals that reset when a new session starts. Naive log aggregators inflate token counts dramatically—and many third-party trackers scrape local credential files or transmit raw prompts to inspect usage.
+Engineers working across a local PC and a remote VPS often run several AI coding agents in parallel. Each tool writes telemetry differently: some append streaming per-message JSONL records that are re-read across polling cycles, while others emit running cumulative token totals per session rollout file. Naive log aggregators inflate token counts dramatically—and many third-party trackers scrape local credential files or transmit raw prompts to inspect usage.
 
-**OpenBill** solves this with a **pure Python 3.10+ stdlib** daemon (zero external dependencies), an **incremental SQLite cache** (`~/.openbill/openbill_cache.db`, ~30 MB RAM, `<100 ms` cold startup), and a **zero-build vanilla ES modules & SVG UI**. Below is the cumulative delta example rendered directly from `src/data/openbill-synthetic-fixture.json`:
+**OpenBill** solves this with a **pure Python 3.10+ stdlib** daemon (zero external dependencies), an **incremental SQLite cache** (`~/.openbill/openbill_cache.db`, ~30 MB RAM, `<100 ms` cold startup), and a **zero-build vanilla ES modules & SVG UI**. Below is the per-rollout cumulative delta example rendered directly from `src/data/openbill-synthetic-fixture.json`:
 
-<div class="my-6 max-w-[38rem]">
+<div class="case-wide">
   <OpenBillDeltaChart />
 </div>
 
@@ -74,9 +74,9 @@ Engineers working across a local PC and a remote VPS often run several AI coding
 
 Cross-machine AI agent telemetry breaks down around three operational failure modes:
 
-- **Two incompatible counting models:** *Per-message logs* (such as Claude Code JSONL transcripts) can be re-ingested whenever files change, double-counting identical messages unless deduplicated by `message_id`. *Cumulative session counters* (such as OpenAI Codex snapshots) emit running totals—summing raw snapshots `10,000 + 13,500 + 13,500 + 1,200` produces **`38,200`**, overcounting actual usage (**`14,700`**) by **`23,500` tokens** in the synthetic fixture above.
-- **Session resets look like negative deltas:** When a cumulative counter drops from `13,500` down to `1,200`, naive subtraction produces `-12,300`. The parser must recognize the downward jump as a session reset and record `+1,200` cleanly.
-- **Strict secret & content hygiene:** Developers cannot risk a monitoring utility reading `auth.json`, API keys, browser cookies, or OS keychains—or copying proprietary prompts and file paths off a remote VPS to a central dashboard.
+- **Two incompatible counting models:** *Per-message logs* (such as Claude Code streaming JSONL transcripts) can be re-ingested whenever files change, double-counting identical messages unless deduplicated by `message_id`. *Per-rollout cumulative counters* (such as OpenAI Codex snapshots in `codex.py`) emit running totals inside each session rollout file—summing raw snapshots `10,000 + 13,500 + 13,500 + 1,200` produces **`38,200`**, overcounting actual usage (**`14,700`**) by **`23,500` tokens** in the synthetic fixture above.
+- **Cross-session rollouts start fresh at `0`:** Inside `rollout-a`, duplicate or non-increasing cumulative snapshots are ignored (`13,500 → 13,500` yields `+0`). When a new session rollout file (`rollout-b`) begins, its counter starts fresh at `0`, so its initial `1,200` snapshot adds cleanly (`+1,200`) to the cross-session total rather than being misread as a drop from `13,500`.
+- **Strict secret & content hygiene:** Developers cannot risk a monitoring utility reading `auth.json`, API keys, browser cookies, or OS keychains—or transmitting local filesystem paths (`project_path`) or proprietary prompt content off a machine to a remote dashboard.
 
 ## 3. My Role & Ownership
 
@@ -84,26 +84,24 @@ OpenBill is an independent open-source tool designed, implemented, and tested en
 
 - **5 pure Python 3.10+ stdlib parsers** under `openbill/parsers/` (`claude.py`, `codex.py`, `antigravity.py`, `opencode.py`, `ohmypi.py`) covering Claude Code, OpenAI Codex, Antigravity, OpenCode, and Oh-My-Pi.
 - **Aggregation & incremental storage** (`openbill/aggregator.py`, `openbill/storage.py`) backed by `~/.openbill/openbill_cache.db`, keyed on file `mtime` and byte size so unchanged histories are skipped at startup.
-- **Authenticated multi-node transport** (`openbill/auth.py`, `openbill/pusher.py`) pushing Bearer-protected numeric counts only from VPS collectors to the hub dashboard.
+- **3-layer privacy & multi-node transport** (`openbill/auth.py`, `openbill/pusher.py`): keeps `project_path` strictly in local SQLite for local filtering, strips `project_path` during PC auto-push before sending gzip + Bearer sanitized events, and serves aggregated summaries from the VPS collector / hub.
 - **Zero-build browser dashboard** rendered with vanilla ES modules and crisp inline SVG charts—requiring zero bundler or package installation step.
 
 ## 4. Architecture & Engineering Decisions
 
-Every byte crosses a strict privacy boundary between raw local logs on each machine and numeric aggregates displayed on the hub dashboard:
+Every byte follows an explicit **3-layer privacy and transport boundary** between raw local logs, sanitized auto-push events, and aggregated collector summaries:
 
 <OpenBillPrivacyFlowDiagram />
 
-### Pipeline Walkthrough
+### Exact 3-Layer Privacy & Transport Boundary
 
-1. **Local Logs + Toggleable Official CLI Quota Probe:** Reads documented local log formats for the 5 supported agents. Optional live quota checks invoke each agent's official CLI, cache results for **5 minutes**, and can be toggled completely **OFF**.
-2. **Parsers (Dedup Msg-ID / Cumulative Delta + Reset):** Normalizes events into token counts while discarding prompts, chat messages, and workspace file paths before persistence.
-3. **Incremental SQLite Cache:** Persists processed offsets and aggregated summaries in `~/.openbill/openbill_cache.db`, keyed by `mtime + size` to stay around `~30 MB` RAM and `<100 ms` startup with zero external dependencies.
-4. **Bearer-Protected Aggregated Push:** Remote VPS collectors transmit numeric token and estimated-cost aggregates only—authenticated with a Bearer token and bound to `127.0.0.1` + SSH tunnel or Tailscale.
-5. **Hub Dashboard:** Zero-build vanilla ES modules + inline SVG views combine PC and VPS totals while labeling all dollar values as **estimated spend**.
+1. **Layer 1 — Local SQLite cache (user's machine):** The 5 stdlib parsers read documented local log formats (plus optional official CLI quota probes cached for **5 minutes**, toggleable **OFF**) and write normalized usage records into `~/.openbill/openbill_cache.db` (keyed by `mtime + size`, `~30 MB` RAM, `<100 ms` startup). Local SQLite **stores `project_path`** and normalized project/model/session metadata strictly for local filtering—**never prompts, chat text, `auth.json`, API keys, or browser cookies**.
+2. **Layer 2 — PC auto-push (`openbill/pusher.py`):** Explicitly **strips `project_path`** before remote transmission and pushes sanitized usage events (token counts, model, project name, session ID, timestamps) and quota snapshots over **gzip + Bearer token**.
+3. **Layer 3 — VPS collector / remote hub:** Serves **aggregated token/cost summaries and quota percentages** over **`127.0.0.1` + SSH tunnel** or **Tailscale** with Bearer auth (zero credential scraping, zero raw file paths or prompt content) to the zero-build vanilla ES modules + inline SVG dashboard, which labels all dollar values as **estimated spend**.
 
 ### Message-ID Deduplication Example (Claude Code Synthetic Fixture)
 
-While cumulative delta logic guards OpenAI Codex snapshots, JSONL re-reads for Claude Code rely on **per-message-ID deduplication** (`openbill/parsers/claude.py`). The table below renders `message_dedup_example` directly from `src/data/openbill-synthetic-fixture.json`:
+While per-rollout cumulative delta logic guards OpenAI Codex snapshots (`openbill/parsers/codex.py`), streaming JSONL re-reads for Claude Code rely on **per-message-ID deduplication** (`openbill/parsers/claude.py`). The table below renders `message_dedup_example` directly from `src/data/openbill-synthetic-fixture.json`:
 
 <div class="editorial-table-wrap case-table-card" tabindex="0" role="region" aria-label="OpenBill message ID deduplication synthetic example">
   <table class="min-w-[34rem]">
@@ -140,7 +138,7 @@ While cumulative delta logic guards OpenAI Codex snapshots, JSONL re-reads for C
 ### Key Engineering Trade-Offs
 
 - **Pure stdlib vs. third-party frameworks:** Avoiding external packages eliminates supply-chain maintenance and keeps cold startup under `100 ms` across both developer laptops and small VPS hosts.
-- **Counts-only push vs. centralized log shipping:** Pushing only numeric aggregates makes it impossible for the hub dashboard to reconstruct conversation history, sacrificing raw transcript drill-down for strong privacy guarantees.
+- **Stripped-path push & aggregated hub vs. centralized log shipping:** Retaining `project_path` only inside local SQLite while stripping it in `openbill/pusher.py` preserves fast local filtering without leaking workstation directory structures or conversation history to remote nodes.
 - **Estimated spend vs. official billing:** Mapping token counts against public pricing tables gives immediate day-to-day visibility across 5 tools, at the cost of approximate pricing when providers adjust tiers or cache discounts.
 
 ## 5. Evaluation, Defects & Limitations
@@ -149,8 +147,16 @@ While cumulative delta logic guards OpenAI Codex snapshots, JSONL re-reads for C
 
 - **Zero credential scraping:** OpenBill never reads `auth.json`, API keys, browser cookies, or OS keychains.
 - **Toggleable CLI quota probes:** Official CLI probes are cached for **5 minutes** and can be disabled cleanly when offline or restricted.
-- **Minimal transport exposure:** Collector pushes send aggregated counts only (no prompts, chat transcripts, or file paths) with **Bearer auth**, intended strictly over **`127.0.0.1` + SSH tunnel** or **Tailscale**.
+- **Minimal transport exposure:** `openbill/pusher.py` strips `project_path` and sends sanitized events over **gzip + Bearer token**; the VPS collector / hub serves aggregated token/cost summaries and quota percentages strictly over **`127.0.0.1` + SSH tunnel** or **Tailscale**.
 - **Estimated spend ≠ official provider invoices:** All cost summaries represent *estimated spend* calculated from public token pricing tables and must never be treated as binding invoices.
+
+### Real Operational Defects & Regression Verification
+
+Verified fixes and regression assertions from the `OpenBill` repository cover real cross-platform and counter-accounting hazards:
+
+- **Windows PowerShell 5.1 UTF-8 BOM config crash (commit `b2e8e98`):** PowerShell 5.1 writes UTF-8 with a byte-order mark by default, breaking strict `json.load` reads of `openbill.json` → fixed by decoding configuration files with `utf-8-sig`.
+- **Per-rollout duplicate suppression & delta math (`tests/test_parsers.py::test_codex_parser_deltas_and_rate_limits`):** Unit test verifies that consecutive identical cumulative snapshots inside a rollout emit zero duplicate events, while the subsequent turn computes the exact incremental token delta.
+- **Streaming chunk deduplication (`tests/test_parsers.py::test_claude_parser_deduplicates_streaming_chunks`):** Unit test verifies that repeated streaming JSONL chunks sharing the same message ID are deduplicated instead of double-counted.
 
 ### Automated Unit Test Suites
 
@@ -168,7 +174,7 @@ Core accounting invariants, API schemas, push/auth protections, and quota cachin
     <tbody>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_parsers.py" target="_blank" rel="noopener noreferrer"><code>tests/test_parsers.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>
-        <td>Per-message-ID deduplication, cumulative delta math, idle polls, session-reset handling, and all 5 agent parsers.</td>
+        <td>Per-message-ID streaming chunk deduplication, per-rollout cumulative delta math, idle duplicate suppression, and all 5 agent parsers.</td>
       </tr>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_api.py" target="_blank" rel="noopener noreferrer"><code>tests/test_api.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>
@@ -176,7 +182,7 @@ Core accounting invariants, API schemas, push/auth protections, and quota cachin
       </tr>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_push_and_auth.py" target="_blank" rel="noopener noreferrer"><code>tests/test_push_and_auth.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>
-        <td>Bearer token enforcement and counts-only aggregated VPS collector payloads.</td>
+        <td>Bearer token enforcement, <code>project_path</code> stripping on push, and aggregated collector payloads.</td>
       </tr>
       <tr>
         <td><a href="https://github.com/haikalthrq/OpenBill/blob/main/tests/test_quotas.py" target="_blank" rel="noopener noreferrer"><code>tests/test_quotas.py</code><span class="visually-hidden"> (opens in new tab)</span></a></td>

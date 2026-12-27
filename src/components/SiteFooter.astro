@@ -23,7 +23,7 @@ import { SITE, SOCIAL_LINKS } from '../lib/site';
           >
             {SITE.email}
           </a>
-          <CopyEmailButton client:load email={SITE.email} />
+          <CopyEmailButton client:idle email={SITE.email} />
         </div>
       </div>
 

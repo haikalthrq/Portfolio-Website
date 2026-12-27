@@ -4,16 +4,16 @@ slug: "podes-batu"
 title: "PODES Batu 2024 — Village Statistics & Geospatial Portal"
 question: "Why zero is not missing data — and how it changes regional rankings."
 summary: "Interactive village-level statistical explorer and GeoJSON choropleth portal covering 24 villages/urban wards, 3 districts, 5 categories, and 36 indicators from BPS Kota Batu's 2024 PODES and IKG releases—built around strict 0 vs N/A semantics."
-period: "Jul 2025 – Sep 2025"
-context: "Data Science Internship · BPS Kota Batu (28 Jul – 29 Sep 2025) over 2024 PODES/IKG data"
+period: "Data: 2024 · Internship: Jul–Sep 2025 · Continuation: 2026"
+context: "BPS Kota Batu Internship (28 Jul – 29 Sep 2025) & 2026 Independent Portfolio Continuation"
 category: "flagship"
 accessLevel: "personal_portfolio_demo"
-accessNote: "Source code is publicly readable on GitHub. Live portal is hosted independently as a portfolio demonstration using publicly released 2024 PODES/IKG data (dataset year: 2024; internship & initial build year: 2025)."
-disclaimer: "Developed during my Data Science Internship at BPS Kota Batu (Jul–Sep 2025) over publicly released 2024 PODES/IKG data. This live deployment (podesbatu.haikalathaya.cv) is a personal portfolio demonstration and is not an official public portal of BPS Kota Batu."
+accessNote: "Source code is publicly readable on GitHub. Live portal is hosted independently as a portfolio demonstration using publicly released 2024 PODES/IKG data (dataset year: 2024; internship foundation: Jul–Sep 2025; independent portfolio continuation: 2026)."
+disclaimer: "Initial dashboard built during my Data Science Internship at BPS Kota Batu (28 Jul – 29 Sep 2025) over publicly released 2024 PODES/IKG data; expanded independently in 2026. This live deployment (podesbatu.haikalathaya.cv) is a personal portfolio demonstration and is not an official public portal of BPS Kota Batu."
 role:
-  - "Cleaned raw village-level 2024 PODES & IKG CSV exports into validated JSON"
-  - "Built React, Material UI, Recharts, and Leaflet/GeoJSON frontend (filters, KPIs, rankings, comparisons, choropleth map, UTF-8 BOM CSV export)"
-  - "Authored shared podesCatalog.json and podesEngine.js to prevent client/server/export drift and aligned Express.js REST API contracts with backend teammate"
+  - "Internship (Jul–Sep 2025): cleaned raw 2024 PODES CSV exports to JSON, built the 24-village React analytics frontend (charts/maps), and aligned Express.js REST API contracts with backend teammate"
+  - "Portfolio continuation (2026): expanded to 36 indicators across 5 categories incl. IKG and consolidated into shared/podesCatalog.json & shared/podesEngine.js"
+  - "Portfolio continuation (2026): fixed production Esri GIS map tiles (Helmet Referrer-Policy) and applied BPS Kota Batu visual styling on podesbatu.haikalathaya.cv"
 links:
   live: "https://podesbatu.haikalathaya.cv"
   repo: "https://github.com/haikalthrq/Website-PODES-Batu-2024"
@@ -60,74 +60,70 @@ import podesAnalyticsImg from '../../assets/projects/podes-analytics.png';
 
 Regional statistical portals frequently flatten missing or structurally inapplicable records into `0` so charts render without gaps. That silent coercion distorts rankings, depresses district averages, and misleads analysts who cannot tell the difference between a village genuinely lacking a facility and an urban ward where a rural index does not apply.
 
-During my **Data Science Internship at Badan Pusat Statistik (BPS) Kota Batu (`28 Jul – 29 Sep 2025`)**, I worked on publicly released **2024 PODES** (*Potensi Desa*) and **IKG** (*Indeks Kesulitan Geografis*) datasets. Keeping the **dataset year (`2024`)** distinct from the **internship and build year (`2025`)** matters for attribution and freshness: the portal visualizes a historical 2024 snapshot across **24 villages and urban wards**, **3 districts (`Batu`, `Bumiaji`, `Junrejo`)**, **5 thematic categories**, and **36 indicators**.
+During my **Data Science Internship at Badan Pusat Statistik (BPS) Kota Batu (28 Jul – 29 Sep 2025)**, I built the initial **24-village PODES 2024** React analytics dashboard frontend, cleaned raw CSV exports into structured JSON, and aligned Express.js REST API contracts with my backend teammate (`QAmatAS/Backend-PODES#1`, `QAmatAS/Frontend-PODES#1`). In **2026**, I continued the repository independently as a portfolio demonstration—expanding coverage to **36 indicators across 5 categories including IKG**, unifying definitions in `shared/podesCatalog.json` and `shared/podesEngine.js`, and fixing production map tiles.
 
-<div class="case-wide grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-  <div class="min-w-0 lg:col-span-7">
-    <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
-      <Image
-        src={podesMapImg}
-        alt="PODES Batu 2024 geospatial choropleth map view (Peta Geospasial) built with Leaflet and GeoJSON over an Esri topographic basemap. The category filter is set to Pendidikan and the indicator to Jumlah TK (kindergartens). Twenty-four Kota Batu village and ward polygons are shaded across discrete legend bins showing 0 unit separately from 2–5 unit, 6–9 unit, 10–13 unit, and 14 unit."
-        width={1024}
-        height={640}
-        widths={[480, 768, 1024]}
-        sizes="(max-width: 1023px) calc(100vw - 2rem), 54vw"
-        loading="eager"
-        decoding="async"
-        class="block h-auto w-full"
-      />
-      <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5">
-        <strong class="font-medium text-[var(--ink)]">Geospatial choropleth view (Indonesian UI, 2024 data built 2025):</strong>{' '}
-        Leaflet/GeoJSON map across 24 Kota Batu village and urban ward polygons with explicit separation of the <code>0 unit</code> bucket in the legend. Personal portfolio demonstration — not an official BPS Kota Batu portal.
-      </figcaption>
-    </figure>
-  </div>
+<div class="case-wide space-y-6">
+  <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+    <Image
+      src={podesMapImg}
+      alt="PODES Batu 2024 geospatial choropleth map view (Peta Geospasial) built with Leaflet and GeoJSON over an Esri topographic basemap. The category filter is set to Pendidikan and the indicator to Jumlah TK (kindergartens). Twenty-four Kota Batu village and ward polygons are shaded across discrete legend bins showing 0 unit separately from 2–5 unit, 6–9 unit, 10–13 unit, and 14 unit."
+      width={1024}
+      height={640}
+      widths={[480, 768, 1024]}
+      sizes="(max-width: 1023px) calc(100vw - 2rem), 1120px"
+      loading="eager"
+      decoding="async"
+      class="block h-auto w-full"
+    />
+    <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5">
+      <strong class="font-medium text-[var(--ink)]">Geospatial choropleth view (Indonesian UI · 2024 data, 2025 internship baseline, 2026 Esri GIS continuation):</strong>{' '}
+      Leaflet/GeoJSON map across 24 Kota Batu village and urban ward polygons with explicit separation of the <code>0 unit</code> bucket in the legend. Personal portfolio demonstration — not an official BPS Kota Batu portal.
+    </figcaption>
+  </figure>
 
-  <div class="min-w-0 lg:col-span-5">
-    <div
-      class="editorial-table-wrap rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]"
-      tabindex="0"
-      role="region"
-      aria-label="Accessible data companion table for Kota Batu districts and semantic states"
-    >
-      <table class="min-w-[22rem]">
-        <caption>Accessible Companion — 3 Districts &amp; Value Semantics</caption>
-        <thead>
-          <tr>
-            <th scope="col">Scope / State</th>
-            <th scope="col">Value</th>
-            <th scope="col">Statistical Meaning</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Districts covered</strong></td>
-            <td><code>3</code></td>
-            <td>Batu, Bumiaji, and Junrejo (<code>24</code> villages &amp; urban wards total).</td>
-          </tr>
-          <tr>
-            <td><strong>Kelurahan Temas</strong><br /><span class="text-[length:var(--text-xs)] text-[var(--ink-muted)]">Hospitals</span></td>
-            <td><span class="status-pill status-pill--verified status-pill--compact"><code>0</code></span></td>
-            <td>Valid observed count — participates in sums, counts, and averages.</td>
-          </tr>
-          <tr>
-            <td><strong>5 urban kelurahan</strong><br /><span class="text-[length:var(--text-xs)] text-[var(--ink-muted)]">IKG score</span></td>
-            <td><span class="status-pill status-pill--caution status-pill--compact"><code>N/A</code></span></td>
-            <td>Structurally unavailable — excluded from denominators; never coerced to <code>0</code>.</td>
-          </tr>
-          <tr>
-            <td><strong>Empty filter result</strong></td>
-            <td><code>Empty</code></td>
-            <td>No rows match active filters; displays empty state rather than fake zeros.</td>
-          </tr>
-          <tr>
-            <td><strong>Failed API request</strong></td>
-            <td><code>Error</code></td>
-            <td>Upstream fetch failed; displays explicit error/retry state, never zero-fills KPIs.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div
+    class="editorial-table-wrap mt-0 rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]"
+    tabindex="0"
+    role="region"
+    aria-label="Accessible data companion table for Kota Batu districts and semantic states"
+  >
+    <table class="min-w-[36rem]">
+      <caption>Accessible Companion — 3 Districts &amp; Value Semantics</caption>
+      <thead>
+        <tr>
+          <th scope="col">Scope / State</th>
+          <th scope="col">Value</th>
+          <th scope="col">Statistical Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Districts covered</strong></td>
+          <td class="font-mono-meta font-semibold">3</td>
+          <td>Batu, Bumiaji, and Junrejo (24 villages &amp; urban wards total).</td>
+        </tr>
+        <tr>
+          <td><strong>Kelurahan Temas</strong><br /><span class="text-[length:var(--text-xs)] text-[var(--ink-muted)]">Hospitals</span></td>
+          <td><span class="status-pill status-pill--verified status-pill--compact font-semibold">0</span></td>
+          <td>Valid observed count — participates in sums, counts, and averages.</td>
+        </tr>
+        <tr>
+          <td><strong>5 urban kelurahan</strong><br /><span class="text-[length:var(--text-xs)] text-[var(--ink-muted)]">IKG score</span></td>
+          <td><span class="status-pill status-pill--caution status-pill--compact font-semibold">N/A</span></td>
+          <td>Structurally unavailable — excluded from denominators; never coerced to <code>0</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Empty filter result</strong></td>
+          <td class="font-mono-meta font-semibold">Empty</td>
+          <td>No rows match active filters; displays empty state rather than fake zeros.</td>
+        </tr>
+        <tr>
+          <td><strong>Failed API request</strong></td>
+          <td class="font-mono-meta font-semibold">Error</td>
+          <td>Upstream fetch failed; displays explicit error/retry state, never zero-fills KPIs.</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -142,26 +138,20 @@ Public village-level data arrives as wide spreadsheets and CSV tables designed f
 ### Illustrative Arithmetic: Why Coercing `N/A` to `0` Distorts Averages
 
 <div class="case-callout case-callout--caution">
-  <p>
-    <strong>Illustrative example (not Kota Batu figures):</strong> Suppose three hypothetical areas record values <code>[4, 8, N/A]</code> for an index that applies only to two of them.
-  </p>
+  <p><strong>Illustrative example (not Kota Batu figures):</strong> Suppose three hypothetical areas record values <code>[4, 8, N/A]</code> for an index that applies only to two of them.</p>
   <ul class="m-0 mt-2 list-disc space-y-1 pl-5 text-[length:var(--text-sm)]">
     <li><strong>Correct handling (exclude <code>N/A</code>):</strong> valid sum = <code>12</code>, denominator <code>n = 2</code> → valid average = <strong><code>6</code></strong>.</li>
     <li><strong>Incorrect coercion (<code>N/A → 0</code>):</strong> false sum = <code>12</code>, distorted denominator <code>n = 3</code> → distorted average = <strong><code>4</code></strong> (a 33% downward bias).</li>
   </ul>
-  <p class="mt-2">
-    This arithmetic motivates displaying <strong>explicit denominators</strong> (e.g., <em>"24 of 24 villages"</em> or valid <code>n</code> excluding <code>N/A</code>) alongside KPI summaries in the UI and preserving <code>N/A</code> markers inside exported CSV files.
-  </p>
+  <p class="mt-2">This arithmetic motivates displaying <strong>explicit denominators</strong> (e.g., <em>&ldquo;24 of 24 villages&rdquo;</em> or valid <code>n</code> excluding <code>N/A</code>) alongside KPI summaries in the UI and preserving <code>N/A</code> markers inside exported CSV files.</p>
 </div>
 
 ## 3. My Role & Ownership
 
-I worked alongside a backend teammate during the BPS Kota Batu internship (`28 Jul – 29 Sep 2025`), followed by independent portfolio continuation to unify the indicator engine and prepare the standalone demonstration:
+Work on this project spans two clearly separated phases verified in Git history:
 
-- **Data cleaning & normalization:** Transformed raw village-level 2024 PODES & IKG CSV exports into clean, structured JSON preserving explicit `null` / `N/A` states versus verified `0` counts.
-- **Frontend engineering:** Designed and built the interactive **React + Material UI + Recharts + Leaflet/GeoJSON** interface—dynamic district/village filters, KPI summaries, ranking and distribution charts, **multi-village comparison (up to 5 villages)**, choropleth map across 24 GeoJSON polygons, and **UTF-8 BOM CSV export** for Excel.
-- **Shared catalog & calculation engine:** Authored single-source-of-truth modules (`shared/podesCatalog.json` and `shared/podesEngine.js`) so client views, server logic, and CSV exports share identical indicator definitions, unit labels, and null-safe aggregation rules.
-- **Cross-stack API alignment:** Collaborated with the backend developer on Express.js REST API contracts, filtering semantics, response schemas, and error handling—documented in merged collaboration pull requests [QAmatAS/Backend-PODES#1](https://github.com/QAmatAS/Backend-PODES/pull/1) and [QAmatAS/Frontend-PODES#1](https://github.com/QAmatAS/Frontend-PODES/pull/1).
+- **BPS Kota Batu Internship (28 Jul – 29 Sep 2025):** Built the 24-village PODES 2024 React analytics dashboard frontend, cleaned raw village-level CSV exports into structured JSON, built interactive charts/maps, and aligned Express.js REST API contracts, filtering semantics, response schemas, and error handling with my backend teammate ([QAmatAS/Backend-PODES#1](https://github.com/QAmatAS/Backend-PODES/pull/1) and [QAmatAS/Frontend-PODES#1](https://github.com/QAmatAS/Frontend-PODES/pull/1)).
+- **Independent Portfolio Continuation (2026 — commits `de04bf5`, `0234714`, `d34cee1`, `f3dea86`):** Expanded coverage to **36 indicators across 5 categories including IKG**, consolidated definitions into single-source-of-truth modules (`shared/podesCatalog.json` and `shared/podesEngine.js`), fixed production map tiles (Helmet `Referrer-Policy` + Esri GIS basemaps), resolved serverless dataset/cache headers, and applied BPS Kota Batu visual styling on `podesbatu.haikalathaya.cv`.
 
 ## 4. Architecture & Engineering Decisions
 
@@ -188,7 +178,7 @@ Instead of scattering indicator metadata and aggregation formulas across React c
     />
     <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5">
       <strong class="font-medium text-[var(--ink)]">Overview screen (Indonesian UI):</strong>{' '}
-      Landing summary displaying coverage counters (<code>24</code> villages/wards, <code>3</code> districts, <code>36</code> indicators) and district-level education/BTS overview. Screenshot reflects internship-era BPS header styling; this deployment is a personal portfolio demonstration.
+      Landing summary displaying coverage counters (24 villages/wards, 3 districts, 36 indicators) and district-level education/BTS overview. The BPS Kota Batu visual styling and &ldquo;Data Resmi&rdquo; / &ldquo;Disajikan oleh BPS Kota Batu&rdquo; text visible in this screenshot were applied during the 2026 independent portfolio continuation over the 2025 internship baseline; <code>podesbatu.haikalathaya.cv</code> is a personal portfolio demonstration, not an official BPS Kota Batu portal.
     </figcaption>
   </figure>
 
@@ -218,15 +208,23 @@ Instead of scattering indicator metadata and aggregation formulas across React c
 Because PODES data feeds public-sector analysis, correctness checks focused on **state separation** across client, engine, and export layers rather than synthetic user metrics:
 
 - **Observed zero (`0`):** Valid measurement (e.g., **Kelurahan Temas** = `0` hospitals) kept inside ranking tables, district counts, and denominator `n`.
-- **Structural null (`N/A`):** Inapplicable field (e.g., **`5` urban *kelurahan*** lacking rural IKG scores) rendered explicitly as `N/A` and excluded from average denominators.
+- **Structural null (`N/A`):** Inapplicable field (e.g., **5 urban *kelurahan*** lacking rural IKG scores) rendered explicitly as `N/A` and excluded from average denominators.
 - **Empty filter state:** Filter combinations returning zero matching rows display a dedicated empty-selection notice instead of resetting cards to `0`.
 - **Failed request state:** API or fetch errors surface an explicit failure state rather than silently substituting fallback zeros.
 
+### Real Production Defects & Continuation Commits
+
+Verified **2026 independent portfolio continuation** commits from `Website-PODES-Batu-2024` document concrete engine unification and deployment fixes:
+
+- **Shared catalog, 36 indicators & engine consolidation (commit `de04bf5`):** Consolidated indicator metadata and null-safe aggregation into `shared/podesCatalog.json` and `shared/podesEngine.js`, expanding coverage to 36 indicators across 5 categories including IKG.
+- **Production map tiles blocked by Helmet `Referrer-Policy` (commit `0234714`):** Default Helmet referrer headers caused production basemap tile servers to block requests → fixed by configuring `Referrer-Policy: strict-origin-when-cross-origin` and migrating basemaps to watermark-free Esri GIS tiles (Topo, Street, Light Gray, Satellite).
+- **Serverless dataset resolution & static asset cache scoping (commits `f3dea86`, `d34cee1`):** Fixed serverless file lookup failures by relocating PODES JSON datasets into `api/data/`, and eliminated stale BPS logo caching by content-hashing the SVG through Vite and scoping immutable cache headers strictly to `/assets`.
+
 ### Key Limitations & Scope Boundaries
 
-- **Data coverage ≠ usage or policy impact:** Figures `24`, `3`, and `36` describe spatial and indicator coverage of the 2024 dataset—not active visitor counts, government adoption, or downstream policy outcomes.
-- **Historical snapshot (`2024` data, `2025` build):** The portal reflects publicly released 2024 PODES/IKG data and is not live-synced to newer BPS releases.
-- **Portfolio continuation:** Indicator breadth (`36` indicators) and shared engine unification were expanded during independent portfolio continuation from the initial internship baseline.
+- **Data coverage ≠ usage or policy impact:** Figures 24, 3, and 36 describe spatial and indicator coverage of the 2024 dataset—not active visitor counts, government adoption, or downstream policy outcomes.
+- **Historical snapshot (2024 data · Jul–Sep 2025 internship · 2026 continuation):** The portal reflects publicly released 2024 PODES/IKG data and is not live-synced to newer BPS releases.
+- **Independent portfolio continuation:** Indicator breadth (36 indicators), `shared/podesCatalog.json` / `shared/podesEngine.js`, Esri GIS map tile fixes, and BPS Kota Batu visual styling were added in 2026 independently of the Jul–Sep 2025 internship baseline.
 - **Non-official deployment:** While developed during my BPS Kota Batu internship, `podesbatu.haikalathaya.cv` is maintained strictly as a personal portfolio demonstration and carries no official endorsement from BPS Kota Batu.
 
 ## 6. Resources & Verification Links

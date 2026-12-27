@@ -303,6 +303,22 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto(`${baseUrl}/about#cv`, { waitUntil: 'networkidle' });
+    const motionAudit = await page.evaluate(() => {
+      const matchesReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const link = document.querySelector('a.interactive-link, header a');
+      const dur = link ? parseFloat(getComputedStyle(link).transitionDuration || '0') : 0;
+      const scrollBehavior = getComputedStyle(document.documentElement).scrollBehavior;
+      return { matchesReduced, transitionDurationSec: dur, scrollBehavior };
+    });
+    assert(motionAudit.matchesReduced, '/about#cv: prefers-reduced-motion media query did not match');
+    assert(
+      motionAudit.transitionDurationSec <= 0.001,
+      `/about#cv: reduced motion transition duration too long (${motionAudit.transitionDurationSec}s)`,
+    );
+    assert(
+      motionAudit.scrollBehavior === 'auto',
+      `/about#cv: reduced motion scroll-behavior should be auto (got ${motionAudit.scrollBehavior})`,
+    );
     const cvExists = await page.locator('#cv').count();
     assert(cvExists === 1, '/about#cv: missing #cv landmark section');
     const printBtnVisible = await page.locator('button', { hasText: /print|pdf/i }).first().isVisible();

@@ -14,7 +14,7 @@ const VERIFICATION_PRINCIPLES = [
   {
     title: 'Ground truth before claims',
     detail:
-      'Every headline metric carries its exact sample size, unit, method, and limitation. Extraction fidelity (such as PDF table parsing) is reported separately from end-to-end answer accuracy, and synthetic demonstration fixtures are explicitly labeled.',
+      'Every case-study metric carries its sample size or benchmark condition, evaluation method, and explicit limitation. Extraction fidelity (such as PDF table parsing) is reported separately from end-to-end answer accuracy, and synthetic demonstration fixtures are explicitly labeled.',
   },
   {
     title: 'Primary-source grounding & explicit refusal',
@@ -29,7 +29,7 @@ const VERIFICATION_PRINCIPLES = [
   {
     title: 'Operational isolation & zero credential scraping',
     detail:
-      'Monitoring and orchestration tools collect only minimal numeric summaries, avoid reading auth.json, API keys, or browser cookies, and keep login-protected products paired with public architectural showcases.',
+      'Telemetry and monitoring tools (such as OpenBill) collect only minimal numeric summaries and avoid reading auth.json, API keys, or browser cookies, while login-protected products pair with public architectural showcases.',
   },
 ] as const;
 
@@ -108,8 +108,9 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
 
     <section
       aria-labelledby="how-i-verify-heading"
-      class="container-editorial border-t border-[var(--border)] py-12 sm:py-14"
+      class="container-editorial"
     >
+      <div class="border-t border-[var(--border)] py-12 sm:py-14">
       <div class="max-w-[68ch]">
         <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
           How I Verify
@@ -140,12 +141,14 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
           </li>
         ))}
       </ol>
+      </div>
     </section>
 
     <section
       aria-labelledby="leadership-heading"
-      class="container-editorial border-t border-[var(--border)] py-12 sm:py-14"
+      class="container-editorial"
     >
+      <div class="border-t border-[var(--border)] py-12 sm:py-14">
       <div class="measure">
         <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
           Communication &amp; Leadership
@@ -164,6 +167,7 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
           participants.
         </p>
       </div>
+      </div>
     </section>
   </div>
 
@@ -171,8 +175,9 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
   <section
     id="cv"
     aria-labelledby="cv-heading"
-    class="container-editorial border-t border-[var(--border)] py-12 sm:py-16 print:border-0 print:py-0"
+    class="container-editorial print:py-0"
   >
+    <div class="border-t border-[var(--border)] py-12 sm:py-16 print:border-0 print:py-0">
     <!-- Interactive print toolbar (hidden in print) -->
     <div class="no-print print:hidden mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-0.5">
@@ -180,11 +185,11 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
           Public Resume · Web &amp; Print-Ready
         </p>
         <p class="m-0 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-          Use browser Print &rarr; Save as PDF for an offline copy. Contact links omit personal phone numbers and home address details.
+          Use browser Print &rarr; Save as PDF for an offline copy.
         </p>
       </div>
       <div class="shrink-0">
-        <PrintResumeButton client:load />
+        <PrintResumeButton client:idle />
       </div>
     </div>
 
@@ -261,15 +266,18 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                 </div>
                 <ul class="m-0 mt-1.5 list-disc space-y-1 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:mt-1 print:text-[9.2pt] print:leading-snug">
                   <li>
-                    Built the 24-village PODES 2024 dashboard and Leaflet/GeoJSON map portal covering{' '}
-                    <strong>36 indicators across 5 categories</strong> including IKG (exact internship
-                    dates: 28 Jul &ndash; 29 Sep 2025).
+                    <strong>Internship (28 Jul – 29 Sep 2025):</strong> Built the 24-village PODES
+                    2024 React analytics dashboard frontend, CSV-to-JSON cleaning, charts/maps, and
+                    Express.js REST API contract alignment with the backend teammate (<code>QAmatAS/Backend-PODES#1</code>,{' '}
+                    <code>QAmatAS/Frontend-PODES#1</code>).
                   </li>
                   <li>
-                    Cleaned raw village CSV exports to structured JSON, authored the shared{' '}
-                    <code>podesCatalog.json</code> / <code>podesEngine.js</code> engine preserving{' '}
-                    <code>0</code> vs <code>N/A</code> semantics, and aligned Express.js REST API
-                    contracts with the backend collaborator.
+                    <strong>Independent Portfolio Continuation (2026):</strong> Expanded to{' '}
+                    <strong>36 indicators across 5 categories</strong> including IKG, consolidated
+                    into <code>shared/podesCatalog.json</code> / <code>shared/podesEngine.js</code>{' '}
+                    preserving <code>0</code> vs <code>N/A</code> semantics, and fixed production
+                    Esri GIS map tiles (commits <code>de04bf5</code>, <code>0234714</code>,{' '}
+                    <code>d34cee1</code>, <code>f3dea86</code>).
                   </li>
                   <li>
                     Deployed independently as a personal portfolio demo (not an official BPS portal):{' '}
@@ -342,18 +350,21 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                   <code>BGE-M3</code> at <code>3,752 ms &gt; 3,000 ms</code> CPU gate). Daily
                   double-reproduction black-box QA closed <code>187/189</code> issues across{' '}
                   <code>255</code> PRs in the first 3 months, continuing through{' '}
-                  <code>#489</code>&ndash;<code>#493</code> (incl. closed defects <code>#483</code>{' '}
-                  and <code>#491</code> live-verified on RINGKAS-2.0 PR <code>#495</code>).
+                  <code>#489</code>&ndash;<code>#493</code>. Two highlighted closed defects:
+                  <code>#483</code> (multi-unit chart mixing, fixed in PR <code>#486</code>, commit{' '}
+                  <code>6dc05d0</code>) and <code>#491</code> (total vs per-capita PDRB semantic
+                  confusion, fixed in PR <code>#495</code>, commit <code>08aa1b8</code>, and
+                  live-verified on production build <code>cb8f33727712</code>).
                 </li>
               </ul>
-              <p class="no-print print:hidden m-0 mt-1.5 pl-5 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              <p class="m-0 mt-1.5 pl-5 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a
                   href="/work/ringkas"
-                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                  class="no-print print:hidden font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
                   Read case study (/work/ringkas)
-                </a>{' '}
-                &middot;{' '}
+                </a>
+                <span class="no-print print:hidden"> &middot; </span>
                 <a
                   href="https://ringkasdata.com"
                   target="_blank"
@@ -361,6 +372,15 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                   class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
                   ringkasdata.com<span class="visually-hidden"> (opens in new tab)</span>
+                </a>
+                {' '}&middot;{' '}
+                <a
+                  href="https://github.com/haikalthrq/ringkas-showcase"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  github.com/haikalthrq/ringkas-showcase<span class="visually-hidden"> (opens in new tab)</span>
                 </a>
               </p>
             </article>
@@ -372,21 +392,31 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                   PODES Batu 2024 &mdash; Village Statistics &amp; Map Portal
                 </p>
                 <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.5pt] print:text-black">
-                  Data: 2024 · Built: Jul &ndash; Sep 2025
+                  Data: 2024 · Jul&ndash;Sep 2025 + 2026 cont.
                 </p>
               </div>
               <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
-                Interactive React, Material UI, Recharts, and Leaflet/GeoJSON explorer over 24
-                villages/urban wards, 3 districts, 5 categories, and 36 indicators. Enforces valid{' '}
-                <code>0</code> counts vs structural <code>N/A</code> exclusions (personal portfolio
-                demo at <code>podesbatu.haikalathaya.cv</code>, not official BPS).
+                24-village PODES 2024 React/Leaflet explorer built during the Jul&ndash;Sep 2025
+                BPS Kota Batu internship and independently expanded in 2026 to 36 indicators across
+                5 categories with unified <code>podesCatalog.json</code> / <code>podesEngine.js</code>{' '}
+                and valid <code>0</code> vs structural <code>N/A</code> exclusions (personal
+                portfolio demo at <code>podesbatu.haikalathaya.cv</code>, not official BPS).
               </p>
-              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a
                   href="/work/podes-batu"
-                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                  class="no-print print:hidden font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
                   Read case study (/work/podes-batu)
+                </a>
+                <span class="no-print print:hidden"> &middot; </span>
+                <a
+                  href="https://podesbatu.haikalathaya.cv"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  podesbatu.haikalathaya.cv<span class="visually-hidden"> (opens in new tab)</span>
                 </a>
               </p>
             </article>
@@ -404,26 +434,29 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
               <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)] print:text-[9.2pt] print:leading-snug">
                 <strong>Pure Python 3.10+ stdlib + SQLite + zero-build vanilla ES modules/SVG</strong>{' '}
                 (zero external dependencies, ~30 MB RAM, &lt;100 ms startup). Monitors 5 AI coding
-                agents across PC and VPS nodes with per-message-ID deduplication, cumulative delta
-                calculation with session-reset detection, Bearer-protected aggregated VPS push, and{' '}
-                <strong>zero credential scraping</strong> (estimated spend only, not official
-                provider billing).
+                agents across PC and VPS nodes with per-message-ID deduplication and per-rollout
+                cumulative deltas across sessions. 3-layer privacy boundary: local SQLite keeps{' '}
+                <code>project_path</code> for filtering; <code>openbill/pusher.py</code> strips{' '}
+                <code>project_path</code> and sends sanitized events over gzip + Bearer token; VPS
+                collector serves aggregated summaries over <code>127.0.0.1</code> + SSH tunnel or
+                Tailscale with <strong>zero credential scraping</strong> (estimated spend only, not
+                official provider billing).
               </p>
-              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a
                   href="/work/openbill"
-                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                  class="no-print print:hidden font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
                   Read case study (/work/openbill)
-                </a>{' '}
-                &middot;{' '}
+                </a>
+                <span class="no-print print:hidden"> &middot; </span>
                 <a
                   href="https://github.com/haikalthrq/OpenBill"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
-                  GitHub<span class="visually-hidden"> (opens in new tab)</span>
+                  github.com/haikalthrq/OpenBill<span class="visually-hidden"> (opens in new tab)</span>
                 </a>
               </p>
             </article>
@@ -445,12 +478,21 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                 vs gold <code>147.78</code>) at <code>ROUGE-L 0.6667</code>&mdash;strictly separate
                 from RINGKAS benchmarks.
               </p>
-              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a
                   href="/work/rag-thesis"
-                  class="font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                  class="no-print print:hidden font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
                   Read case study (/work/rag-thesis)
+                </a>
+                <span class="no-print print:hidden"> &middot; </span>
+                <a
+                  href="https://github.com/haikalthrq/RAG-Thesis"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
+                >
+                  github.com/haikalthrq/RAG-Thesis<span class="visually-hidden"> (opens in new tab)</span>
                 </a>
               </p>
             </article>
@@ -471,14 +513,14 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                 Director, 3-account Cloudflare failover) studios with scheduled live/repository QA and
                 mocked unit tests. <em>Login-protected; public showcases linked.</em>
               </p>
-              <p class="no-print print:hidden m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
+              <p class="m-0 mt-1 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)] print:text-[8.2pt]">
                 <a
                   href="https://github.com/haikalthrq/pita-showcase"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
-                  pita-showcase<span class="visually-hidden"> (opens in new tab)</span>
+                  github.com/haikalthrq/pita-showcase<span class="visually-hidden"> (opens in new tab)</span>
                 </a>{' '}
                 &middot;{' '}
                 <a
@@ -487,7 +529,7 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
                   rel="noopener noreferrer"
                   class="print-no-url underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
                 >
-                  kanvas-showcase<span class="visually-hidden"> (opens in new tab)</span>
+                  github.com/haikalthrq/kanvas-showcase<span class="visually-hidden"> (opens in new tab)</span>
                 </a>
               </p>
             </article>
@@ -624,6 +666,7 @@ const displayDomain = SITE.domain.replace(/^https?:\/\//, '');
           </div>
         </div>
       </div>
+    </div>
     </div>
   </section>
 </BaseLayout>

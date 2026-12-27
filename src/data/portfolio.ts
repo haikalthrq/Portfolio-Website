@@ -73,7 +73,7 @@ function validateMetrics(
 export const HERO_COPY = {
   headline: 'I build AI and data systems that people can verify.',
   intro:
-    'Informatics Engineering graduate from Universitas Brawijaya (Cum Laude, GPA 3.92). I build citation-grounded AI retrieval, geospatial portals, and zero-dependency tooling anchored in primary-source evidence and explicit refusal.',
+    'Informatics Engineering graduate from Universitas Brawijaya (Cum Laude, GPA 3.92). I build citation-grounded AI retrieval over official Indonesian statistics, geospatial portals, and reproducible evaluation tooling.',
 } as const;
 
 export const RINGKAS_STUDY: FlagshipCaseStudy = {
@@ -93,7 +93,7 @@ export const RINGKAS_STUDY: FlagshipCaseStudy = {
   highlights: [
     'Daily double-reproduction black-box QA against primary BPS publications (187/189 issues closed across 255 merged PRs in the first 3 months).',
     'Closed defect #483 (multi-unit chart mixing): separated incompatible units (years, Rupiah, index points) instead of plotting on one Y-axis.',
-    'Closed & live-verified defect #491 on RINGKAS-2.0 PR #495 (metric semantic confusion): bidirectional scope-denominator guard separating total PDRB growth from per-capita PDRB.',
+    'Closed & live-verified defect #491 (metric semantic confusion): fixed in PR #495 (commit 08aa1b8) and live-verified on production build cb8f33727712 with a bidirectional scope-denominator guard separating total PDRB growth from per-capita PDRB.',
   ],
   metrics: validateMetrics(
     [
@@ -149,19 +149,19 @@ export const PODES_STUDY: FlagshipCaseStudy = {
   slug: 'podes-batu',
   title: 'PODES Batu 2024 — Village Statistics & Map Portal',
   question: 'Why zero is not missing data',
-  period: 'Data: 2024 · Built: Jul – Sep 2025',
-  context: 'Data Science Internship · BPS Kota Batu (28 Jul – 29 Sep 2025)',
+  period: 'Data: 2024 · Internship: Jul–Sep 2025 · Continuation: 2026',
+  context: 'BPS Kota Batu Internship (28 Jul – 29 Sep 2025) & 2026 Portfolio Continuation',
   accessLabel: 'Personal portfolio demo · Public BPS 2024 data',
   accessTone: 'caution',
   accessNote:
-    'Built during my BPS Kota Batu internship over 2024 PODES & IKG datasets; deployed independently as a portfolio demonstration.',
+    'Initial dashboard built during my BPS Kota Batu internship (Jul–Sep 2025) over 2024 PODES & IKG data; expanded independently in 2026 as a portfolio demonstration.',
   disclaimer:
     'podesbatu.haikalathaya.cv is a personal portfolio demonstration — not an official BPS Kota Batu portal.',
   summary:
-    'Cleaned raw village-level CSV exports into structured JSON and built an interactive React, Material UI, Recharts, and Leaflet/GeoJSON explorer covering 24 villages/urban wards, 3 districts, 5 categories, and 36 indicators.',
+    'Cleaned raw village-level CSV exports into structured JSON and built an interactive React, Material UI, Recharts, and Leaflet/GeoJSON explorer during my Jul–Sep 2025 BPS Kota Batu internship. Expanded independently in 2026 to 36 indicators across 5 categories, 24 villages/urban wards, and 3 districts.',
   highlights: [
-    'Authored shared podesCatalog.json and podesEngine.js so KPI summaries, rankings, and map popups share identical indicator definitions with zero drift.',
-    'Aligned Express.js REST API contracts, filtering semantics, response schemas, and error handling with the backend collaborator.',
+    'Internship baseline (28 Jul – 29 Sep 2025): built the 24-village PODES 2024 React analytics frontend, CSV-to-JSON cleaning, charts/maps, and Express.js REST API contract alignment (QAmatAS/Backend-PODES#1, QAmatAS/Frontend-PODES#1).',
+    'Independent continuation (2026): expanded to 36 indicators across 5 categories including IKG, consolidated into shared/podesCatalog.json & shared/podesEngine.js, and fixed production Esri GIS map tiles (Helmet Referrer-Policy).',
     'Preserved statistical semantics: Kelurahan Temas has 0 hospitals (valid observation), whereas 5 urban kelurahan have N/A IKG scores (structurally unavailable) and are excluded from rural averages.',
   ],
   metrics: validateMetrics(
@@ -226,13 +226,13 @@ export const OPENBILL_STUDY: FlagshipCaseStudy = {
   accessNote:
     'All displayed telemetry charts use a synthetic demonstration fixture. Cost figures represent estimated spend from public pricing tables, not official provider billing.',
   disclaimer:
-    'Zero credential scraping: never reads auth.json, API keys, or browser cookies. VPS collector transmits aggregated counts only.',
+    'Zero credential scraping (never reads auth.json, API keys, or browser cookies). Local SQLite keeps project_path for local filtering; openbill/pusher.py strips project_path before pushing sanitized events; VPS collector serves aggregated summaries only.',
   summary:
     'A lightweight telemetry daemon and dashboard built with pure Python 3.10+ stdlib, an incremental SQLite cache (~30 MB RAM, <100 ms start), and a zero-build vanilla ES modules + SVG UI—monitoring 5 AI coding agents across PC and VPS.',
   highlights: [
     'Monitors Claude Code, OpenAI Codex, Antigravity, OpenCode, and Oh-My-Pi across local PC and remote VPS nodes.',
-    'Prevents double-counting via per-message-ID deduplication (Claude Code JSONL re-reads) and monotonic cumulative delta calculation with session-reset detection (OpenAI Codex).',
-    'Bearer-protected aggregated VPS collector forwards numeric summaries only—no prompts, chat transcripts, or local file paths.',
+    'Prevents double-counting via per-message-ID deduplication (Claude Code streaming JSONL chunks) and per-rollout cumulative delta tracking across sessions (OpenAI Codex — duplicate/non-increasing snapshots ignored inside a rollout; new rollout starts fresh at 0).',
+    '3-layer privacy boundary: local SQLite stores project_path for filtering; pusher.py strips project_path and sends sanitized events over gzip + Bearer token; VPS collector serves aggregated summaries over 127.0.0.1 + SSH tunnel or Tailscale.',
   ],
   metrics: validateMetrics(
     [
@@ -273,9 +273,9 @@ export const OPENBILL_STUDY: FlagshipCaseStudy = {
         label: 'Verified synthetic Codex total',
         value: '14,700',
         sampleSize: 4,
-        sampleUnit: 'synthetic polling snapshots (incl. 1 idle poll & 1 session reset)',
-        scope: 'Naive sum: 38,200 · Overcount avoided: 23,500 across snapshots and a reset.',
-        method: 'Deterministic unit test over synthetic cumulative counter fixture',
+        sampleUnit: 'synthetic polling snapshots across two session rollouts (rollout-a idle duplicate + fresh rollout-b)',
+        scope: 'Naive sum: 38,200 · Overcount avoided: 23,500 across rollout-a and fresh rollout-b.',
+        method: 'Arithmetic verification over illustrative synthetic per-rollout cumulative fixture (mirrors OpenBill tests/test_parsers.py::test_codex_parser_deltas_and_rate_limits)',
         sourceUrl: 'https://github.com/haikalthrq/OpenBill',
         limitation: 'Synthetic demonstration fixture only — not live user telemetry.',
       },
@@ -388,7 +388,7 @@ export const WORK_EXPERIENCE: readonly ExperienceItem[] = [
     organization: 'Badan Pusat Statistik (BPS) Kota Batu',
     period: 'Jul 2025 – Sep 2025',
     detail:
-      'Cleaned 2024 PODES & IKG datasets into structured JSON, built the React/Leaflet geospatial explorer and shared indicator engine across 24 villages/urban wards and 36 indicators, and aligned Express.js REST API contracts with the backend collaborator (exact period: 28 Jul – 29 Sep 2025).',
+      'Built the 24-village PODES 2024 React analytics dashboard frontend, CSV-to-JSON cleaning, charts/maps, and Express.js REST API contract alignment with the backend teammate (28 Jul – 29 Sep 2025). Later expanded independently in 2026 to 36 indicators across 5 categories with unified podesCatalog.json / podesEngine.js on podesbatu.haikalathaya.cv.',
   },
 ];
 

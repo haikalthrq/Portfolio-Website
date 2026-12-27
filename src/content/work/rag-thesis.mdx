@@ -49,6 +49,8 @@ metrics:
     limitation: "Single-case diagnostic example demonstrating why lexical overlap fails to detect numeric hallucinations."
 ---
 
+import RagThesisQ001Diagram from '../../components/RagThesisQ001Diagram.astro';
+
 ## 1. Overview & Question
 
 **Guiding question:** *Can a RAG system score high on lexical overlap while returning the wrong number?*
@@ -56,6 +58,8 @@ metrics:
 Standard automated generation metrics such as `ROUGE-L` measure how many words overlap in sequence between a generated answer and a reference sentence. For statistical publications published by Badan Pusat Statistik (BPS), however, most of a sentence consists of boilerplate indicator wording—while a single wrong number invalidates the entire claim.
 
 In my B.Sc. Informatics Engineering thesis at Universitas Brawijaya (*Yudisium Jul 2026*), I ran a controlled comparison of three document chunking strategies on Indonesian BPS statistical PDFs. Beyond aggregate retrieval ranking, the qualitative audit exposed a concrete failure mode (`Q001`) that shaped how I later designed claim-level verification in [RINGKAS](/work/ringkas).
+
+<RagThesisQ001Diagram />
 
 ## 2. Problem & Constraints
 
@@ -74,7 +78,7 @@ This thesis is an individual undergraduate research project supervised within th
 - Authored and audited the **`30` BPS statistical QA pairs** and **`416` manual chunk relevance annotations**.
 - Executed the **matched-`26` sensitivity audit** and documented the qualitative top-1 failure analysis (`Q001`).
 
-## 4. Experimental Protocol & Engineering Decisions
+## 4. Architecture & Engineering Decisions
 
 To isolate the effect of chunking strategy on RAG performance without confounding variables, the experiment fixed the downstream retrieval stack and varied only how source PDFs were segmented:
 
@@ -118,9 +122,11 @@ To isolate the effect of chunking strategy on RAG performance without confoundin
   </table>
 </div>
 
-### Why Matched-`26` Sensitivity Auditing Mattered
+### Key Methodological Trade-Offs
 
-When pooling manual relevance annotations across three distinct chunking algorithms, four of the `30` QA pairs exhibited missing relevance-label coverage across at least one strategy. Rather than silently treating unlabeled passages as irrelevant—which penalizes whichever method retrieves unreviewed text—I isolated the **`26` matched QA pairs** with valid annotations across all three methods ([matched_26_sensitivity_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/matched_26_sensitivity_notes.md)) and checked whether relative method rankings shifted once missing-label queries were excluded.
+1. **Fixed-size `recursive` splitting vs. structure-aware `element_based` and `maxmin_semantic` chunking:** Fixed recursive windows are fast and uniform to index, yet routinely slice across dense BPS tables and separate numeric cells from their headers, units, or footnotes. Structure-aware `element_based` chunking and similarity-driven `maxmin_semantic` grouping preserve table and section context at higher preprocessing complexity and uneven chunk lengths.
+2. **Full `30`-QA aggregate vs. matched-`26` sensitivity subset:** Pooling manual chunk annotations across three distinct retrieval strategies produced four queries with missing relevance labels for at least one strategy. Reporting the full `30`-QA set preserves sample breadth, while isolating the matched-`26` subset ([matched_26_sensitivity_notes.md](https://github.com/haikalthrq/RAG-Thesis/blob/main/results/final/analysis10/matched_26_sensitivity_notes.md)) verifies whether relative method rankings hold once missing-label artifacts are removed rather than silently treated as irrelevant.
+3. **Lexical `ROUGE-L` scoring vs. claim-level numeric & refusal verification:** Automated lexical overlap scales cheaply across batches but rewards fluent boilerplate even when the critical statistic is wrong (`4.09` vs `147.78` on `Q001`). Bridging this lesson into [RINGKAS](/work/ringkas) meant replacing lexical similarity alone with primary-source cell citations, deterministic scope/denominator guards, and explicit abstention when evidence is missing.
 
 ## 5. Evaluation, Empirical Finding (`Q001`) & Limitations
 
@@ -183,7 +189,7 @@ Under lexical overlap alone, `Recursive (k=1)` returning **`4.09`** instead of *
 
 1. **Claim-level numeric & cell grounding:** Every statistic must map to a specific page and table cell—not merely a retrieved text chunk.
 2. **Explicit refusal & clarification:** Abstaining on ambiguous or unsupported queries is treated as a first-class *correct* outcome (tracked explicitly in RINGKAS's `6/6` ambiguous-table abstentions).
-3. **Deterministic unit & semantic guards:** Numeric checks and variable-ID guards (such as separating `var=286` vs `var=288` in defect `#491`) catch numeric mismatches that lexical metrics miss.
+3. **Deterministic unit & semantic guards:** Numeric checks and scope-denominator guards (such as separating Total PDRB from Per-Capita PDRB and `ADHK` constant vs `ADHB` current price bases in defect `#491`) catch numeric mismatches that lexical metrics miss.
 
 ### Limitations & Strict Benchmark Separation
 
@@ -191,9 +197,7 @@ Under lexical overlap alone, `Recursive (k=1)` returning **`4.09`** instead of *
 - **Single-case diagnostic (`Q001`):** The `0.6667` ROUGE-L recall figure illustrates a structural flaw in lexical evaluation; it must not be cited as an aggregate benchmark score.
 
 <div class="case-callout case-callout--soft">
-  <p>
-    <strong>Strict separation from <code>RINGKAS</code>:</strong> This academic study uses <code>Qwen3</code> embeddings, <code>ChromaDB</code>, <code>30</code> QA pairs, and <code>416</code> manual chunk annotations. Never combine these figures with <a href="/work/ringkas">RINGKAS production benchmarks</a> (<code>109</code> BPS PDFs, Docling/PyMuPDF, Qdrant, <code>EmbeddingGemma-2</code> / frozen <code>BGE-M3</code>, <code>807-cell</code> audit, and <code>43-case</code> atomic-facts suite).
-  </p>
+  <p><strong>Strict separation from <code>RINGKAS</code>:</strong> This academic study uses <code>Qwen3</code> embeddings, <code>ChromaDB</code>, <code>30</code> QA pairs, and <code>416</code> manual chunk annotations. Never combine these figures with <a href="/work/ringkas">RINGKAS production benchmarks</a> (<code>109</code> BPS PDFs, Docling in stack / PyMuPDF audit, Qdrant, <code>EmbeddingGemma-2</code> / frozen <code>BGE-M3</code>, <code>807-cell</code> audit, and <code>43-case</code> atomic-facts suite).</p>
 </div>
 
 ## 6. Resources, Audit Artifacts & Companion Publication

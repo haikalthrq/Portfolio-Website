@@ -28,5 +28,11 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Install Playwright Chromium Headless Shell
+        run: npx playwright-core install chromium-headless-shell --with-deps
+
+      - name: Automated multi-viewport, a11y, no-JS & print QA
+        run: npm run qa
+
       - name: Privacy, fact & asset verifier
         run: python3 scripts/verify_portfolio.py

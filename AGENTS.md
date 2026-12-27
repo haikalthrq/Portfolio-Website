@@ -1,6 +1,6 @@
 # Portfolio-Website — Agent Contract
 
-Dokumen ini adalah kontrak mengikat untuk seluruh agen (Orchestrator, Builder CLI, Reviewer CLI) di workspace `/home/Uniserver/projects/Portfolio-Website`.
+Dokumen ini adalah kontrak mengikat untuk seluruh agen (Orchestrator, Builder CLI, Reviewer CLI) pada workspace repositori `Portfolio-Website`.
 
 ## 1. Sumber Kebenaran Otoritatif
 1. Instruksi eksplisit owner.

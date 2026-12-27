@@ -1,0 +1,130 @@
+---
+/**
+ * Accessible inline SVG comparing empirical Q001 outputs under ROUGE-L recall
+ * in the B.Sc. thesis (RAG-Thesis): Gold 147.78 vs Recursive (k=1) wrong 4.09
+ * vs Element-Based (k=1) and (k=2) safe abstentions.
+ */
+---
+
+<figure class="case-wide max-w-3xl overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2">
+    <span class="font-mono-meta text-[length:var(--text-xs)] font-semibold uppercase tracking-[0.05em] text-[var(--ink)]">
+      Q001 · Lexical Overlap vs. Numeric Correctness
+    </span>
+    <span class="status-pill status-pill--caution">
+      Gold Target: 147.78
+    </span>
+  </div>
+
+  <div class="p-3.5 sm:p-4">
+    <div class="overflow-x-auto pb-1" tabindex="0" role="region" aria-label="RAG-Thesis Q001 ROUGE-L recall comparison chart">
+      <svg
+        viewBox="0 0 640 236"
+        width="640"
+        height="236"
+        role="img"
+        aria-labelledby="rag-q001-title rag-q001-desc"
+        class="block h-auto w-full min-w-[560px]"
+      >
+        <title id="rag-q001-title">
+          Q001 comparison: Gold 147.78 versus Recursive (k=1) wrong 4.09 and Element-Based abstentions under ROUGE-L recall
+        </title>
+        <desc id="rag-q001-desc">
+          Horizontal bar comparison of ROUGE-L recall for thesis question Q001 where the gold reference value is 147.78. Recursive (k=1) emits the wrong number 4.09 yet achieves 0.6667 ROUGE-L recall. Element-Based (k=1) safely abstains and scores 0.6190 ROUGE-L recall. Element-Based (k=2) also safely abstains and ties Recursive (k=1) at 0.6667 ROUGE-L recall.
+        </desc>
+
+        <!-- Header row -->
+        <text x="14" y="20" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">
+          METHOD / OUTPUT
+        </text>
+        <text x="268" y="20" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5" font-weight="600">
+          ROUGE-L RECALL (0.00 → 1.00)
+        </text>
+
+        <!-- Divider -->
+        <line x1="14" y1="28" x2="626" y2="28" stroke="#B7C2BC" stroke-width="1.25" />
+
+        <!-- Row 0: Gold Reference banner -->
+        <rect x="14" y="36" width="612" height="36" rx="6" fill="#F2F4F1" stroke="#B7C2BC" stroke-width="1" />
+        <text x="26" y="59" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="700">
+          Gold Reference
+        </text>
+        <text x="268" y="59" fill="#18231F" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13.5" font-weight="600">
+          Target value: 147.78
+        </text>
+        <text x="612" y="59" text-anchor="end" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12">
+          Primary BPS PDF
+        </text>
+
+        <!-- Chart scale vertical guide lines (x=268 is 0.00, x=548 is 1.00 => width 280) -->
+        <line x1="268" y1="80" x2="268" y2="206" stroke="#5D6E67" stroke-width="1.25" />
+        <line x1="338" y1="80" x2="338" y2="206" stroke="#E4E9E6" stroke-width="1" stroke-dasharray="2 3" />
+        <line x1="408" y1="80" x2="408" y2="206" stroke="#DCE2DE" stroke-width="1" stroke-dasharray="3 3" />
+        <line x1="454.7" y1="80" x2="454.7" y2="206" stroke="#9A4D1A" stroke-width="1" stroke-dasharray="3 3" opacity="0.5" />
+        <line x1="478" y1="80" x2="478" y2="206" stroke="#E4E9E6" stroke-width="1" stroke-dasharray="2 3" />
+        <line x1="548" y1="80" x2="548" y2="206" stroke="#DCE2DE" stroke-width="1" stroke-dasharray="3 3" />
+
+        <!-- Row 1: Recursive (k=1) — wrong 4.09, ROUGE-L 0.6667 (width = 186.7) -->
+        <text x="14" y="100" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600">
+          Recursive (k=1)
+        </text>
+        <text x="14" y="117" fill="#9A4D1A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" font-weight="600">
+          Wrong: 4.09 (vs 147.78)
+        </text>
+        <rect x="268" y="90" width="280" height="22" rx="3" fill="#F2F4F1" />
+        <rect x="268" y="90" width="186.7" height="22" rx="3" fill="#9A4D1A" />
+        <text x="558" y="106" fill="#9A4D1A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13.5" font-weight="700">
+          0.6667
+        </text>
+
+        <!-- Row 2: Element-Based (k=1) — Abstained, ROUGE-L 0.6190 (width = 173.3) -->
+        <text x="14" y="142" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600">
+          Element-Based (k=1)
+        </text>
+        <text x="14" y="159" fill="#0F6A4A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" font-weight="600">
+          Safe abstention
+        </text>
+        <rect x="268" y="132" width="280" height="22" rx="3" fill="#F2F4F1" />
+        <rect x="268" y="132" width="173.3" height="22" rx="3" fill="#145846" opacity="0.78" />
+        <text x="558" y="148" fill="#0F6A4A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13.5" font-weight="700">
+          0.6190
+        </text>
+
+        <!-- Row 3: Element-Based (k=2) — Abstained, ROUGE-L 0.6667 (width = 186.7) -->
+        <text x="14" y="184" fill="#18231F" font-family="Source Sans 3, sans-serif" font-size="14" font-weight="600">
+          Element-Based (k=2)
+        </text>
+        <text x="14" y="201" fill="#0F6A4A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="12" font-weight="600">
+          Safe abstention (tie)
+        </text>
+        <rect x="268" y="174" width="280" height="22" rx="3" fill="#F2F4F1" />
+        <rect x="268" y="174" width="186.7" height="22" rx="3" fill="#145846" />
+        <text x="558" y="190" fill="#0F6A4A" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="13.5" font-weight="700">
+          0.6667
+        </text>
+
+        <!-- X-axis scale ticks (0.00 / 0.25 / 0.50 / 0.75 / 1.00) -->
+        <text x="268" y="224" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5">
+          0.00
+        </text>
+        <text x="338" y="224" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5">
+          0.25
+        </text>
+        <text x="408" y="224" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5">
+          0.50
+        </text>
+        <text x="478" y="224" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5">
+          0.75
+        </text>
+        <text x="548" y="224" text-anchor="middle" fill="#4F5D57" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="11.5">
+          1.00
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
+    <strong class="font-medium text-[var(--ink)]">Empirical Q001 diagnostic (RAG-Thesis, academic subset):</strong>{' '}
+    Returning a wrong number (<code>4.09</code> vs gold <code>147.78</code>) scored higher lexical overlap (<code>0.6667</code>) than clean abstention at <code>k=1</code> (<code>0.6190</code>) and tied <code>k=2</code> (<code>0.6667</code>). Separate from RINGKAS production benchmarks.
+  </figcaption>
+</figure>

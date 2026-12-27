@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { ExternalLink, FileSearch, ShieldCheck } from 'lucide-react';
+import { ExternalLink, FileSearch, FileText } from 'lucide-react';
 
 interface CitationRow {
   id: string;
@@ -87,8 +87,8 @@ export default function RingkasCitationProof({
         </div>
 
         <span className="status-pill status-pill--verified">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Source: BPS DKI Jakarta
+          <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Data: BPS DKI Jakarta
         </span>
       </div>
 
@@ -162,12 +162,12 @@ export default function RingkasCitationProof({
                     : 'text-[var(--ink-muted)]',
                 ].join(' ')}
               >
-                Page 109 · 2 claims (3 rows)
+                Page 109 · Claims [1]–[2]
               </span>
             </>
           ) : (
             <p className="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              Primary source · p. 109 · Verified claims [1]–[2]
+              Page 109 · Claims [1]–[2]
             </p>
           )}
         </div>

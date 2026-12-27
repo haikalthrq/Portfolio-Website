@@ -4,12 +4,12 @@ import fixture from '../data/openbill-synthetic-fixture.json';
 const example = fixture.cumulative_delta_example;
 const snapshots = example.snapshots;
 
-const viewWidth = 480;
-const viewHeight = 274;
+const viewWidth = 600;
+const viewHeight = 304;
 const leftPad = 48;
 const rightPad = 18;
-const topPad = 46;
-const bottomPad = 48;
+const topPad = 60;
+const bottomPad = 62;
 const plotWidth = viewWidth - leftPad - rightPad;
 const plotHeight = viewHeight - topPad - bottomPad;
 const baselineY = topPad + plotHeight;
@@ -18,7 +18,7 @@ const ticks = [0, 5000, 10000, 15000];
 
 const groupWidth = plotWidth / snapshots.length;
 const barWidth = 30;
-const barGap = 6;
+const barGap = 16;
 const pairWidth = barWidth * 2 + barGap;
 
 const scaleY = (value: number): number => (value / maxVal) * plotHeight;
@@ -61,21 +61,22 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
       </span>
     </div>
 
-    <!-- Accessible inline SVG chart -->
-    <svg
-      viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-      width={viewWidth}
-      height={viewHeight}
-      role="img"
-      aria-labelledby="openbill-svg-title openbill-svg-desc"
-      class="block h-auto w-full"
-    >
-      <title id="openbill-svg-title">
-        Synthetic OpenAI Codex cumulative counter vs computed deltas
-      </title>
-      <desc id="openbill-svg-desc">
-        Four illustrative polling snapshots: 10,000 raw (+10,000 delta), 13,500 raw (+3,500 delta), 13,500 raw (0 delta idle poll), and 1,200 raw after a session reset (+1,200 delta). Verified total: 14,700. Naive sum: 38,200. Overcount avoided: 23,500.
-      </desc>
+    <!-- Accessible inline SVG chart (scrollable on narrow phones so text stays crisp) -->
+    <div class="overflow-x-auto pb-1" tabindex="0" role="region" aria-label="OpenBill cumulative delta chart">
+      <svg
+        viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+        width={viewWidth}
+        height={viewHeight}
+        role="img"
+        aria-labelledby="openbill-svg-title openbill-svg-desc"
+        class="block h-auto w-full min-w-[520px]"
+      >
+        <title id="openbill-svg-title">
+          Synthetic OpenAI Codex per-rollout cumulative counter vs computed deltas
+        </title>
+        <desc id="openbill-svg-desc">
+          Four illustrative polling snapshots across two session rollouts: rollout-a has 10,000 raw (+10,000 delta), 13,500 raw (+3,500 delta), and 13,500 raw (0 delta idle duplicate); rollout-b is a new session rollout starting fresh at 1,200 raw (+1,200 delta). Verified total: 14,700. Naive sum: 38,200. Overcount avoided: 23,500.
+        </desc>
 
       <!-- Horizontal gridlines & Y-axis labels -->
       {ticks.map((tick) => {
@@ -96,7 +97,7 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
               text-anchor="end"
               fill="#4F5D57"
               font-family="IBM Plex Mono, ui-monospace, monospace"
-              font-size="11"
+              font-size="12"
             >
               {tick === 0 ? '0' : `${tick / 1000}k`}
             </text>
@@ -116,18 +117,22 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
         const rawY = baselineY - rawH;
 
         const isZeroDelta = snap.computed_delta === 0;
-        const deltaH = isZeroDelta ? 3 : Math.max(4, scaleY(snap.computed_delta));
+        const deltaH = isZeroDelta ? 2 : Math.max(4, scaleY(snap.computed_delta));
         const deltaY = baselineY - deltaH;
 
-        const isReset = snap.seq === 4;
+        const labelsClose = Math.abs(rawY - deltaY) < 20;
+        const rawLabelY = labelsClose ? rawY - 22 : rawY - 7;
+        const deltaLabelY = deltaY - 7;
+
+        const isNewRollout = snap.seq === 4;
 
         return (
           <g>
-            {isReset && (
+            {isNewRollout && (
               <g>
                 <line
                   x1={groupX + 2}
-                  y1={topPad - 24}
+                  y1={topPad - 30}
                   x2={groupX + 2}
                   y2={baselineY}
                   stroke="#9A4D1A"
@@ -135,15 +140,15 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
                   stroke-dasharray="3 3"
                 />
                 <text
-                  x={centerX + 3}
-                  y={topPad - 14}
-                  text-anchor="middle"
+                  x={viewWidth - rightPad}
+                  y={topPad - 16}
+                  text-anchor="end"
                   fill="#9A4D1A"
                   font-family="IBM Plex Mono, ui-monospace, monospace"
-                  font-size="10.5"
+                  font-size="11"
                   font-weight="600"
                 >
-                  Session reset
+                  New session rollout
                 </text>
               </g>
             )}
@@ -159,70 +164,104 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
               stroke="#5D6E67"
               stroke-width="1"
             />
+            {labelsClose && (
+              <line
+                x1={rawX + barWidth / 2}
+                y1={rawY - 19}
+                x2={rawX + barWidth / 2}
+                y2={rawY - 2}
+                stroke="#5D6E67"
+                stroke-width="0.9"
+                stroke-dasharray="2 2"
+              />
+            )}
             <text
               x={rawX + barWidth / 2}
-              y={rawY - 6}
+              y={rawLabelY}
               text-anchor="middle"
               fill="#4F5D57"
               font-family="IBM Plex Mono, ui-monospace, monospace"
-              font-size="10.5"
+              font-size="12"
             >
               {formatShort(snap.raw_cumulative_tokens)}
             </text>
 
-            {/* Computed delta bar */}
-            <rect
-              x={deltaX}
-              y={deltaY}
-              width={barWidth}
-              height={deltaH}
-              rx="2"
-              fill="#145846"
-            />
+            {/* Computed delta bar (zero-fill subtle baseline tick for +0 idle duplicate) */}
+            {isZeroDelta ? (
+              <line
+                x1={deltaX + 4}
+                y1={baselineY}
+                x2={deltaX + barWidth - 4}
+                y2={baselineY}
+                stroke="#145846"
+                stroke-width="1.5"
+              />
+            ) : (
+              <rect
+                x={deltaX}
+                y={deltaY}
+                width={barWidth}
+                height={deltaH}
+                rx="2"
+                fill="#145846"
+              />
+            )}
             <text
               x={deltaX + barWidth / 2}
-              y={deltaY - 6}
+              y={isZeroDelta ? baselineY - 8 : deltaLabelY}
               text-anchor="middle"
               fill="#145846"
               font-family="IBM Plex Mono, ui-monospace, monospace"
-              font-size="10.5"
+              font-size="12"
               font-weight="600"
             >
-              {isZeroDelta ? '0' : `+${formatShort(snap.computed_delta)}`}
+              {isZeroDelta ? '+0' : `+${formatShort(snap.computed_delta)}`}
             </text>
 
             {/* X-axis labels */}
             <text
               x={centerX}
-              y={baselineY + 18}
+              y={baselineY + 20}
               text-anchor="middle"
               fill="#18231F"
               font-family="IBM Plex Mono, ui-monospace, monospace"
-              font-size="11.5"
+              font-size="12.5"
               font-weight="600"
             >
               Seq {snap.seq}
             </text>
             <text
               x={centerX}
-              y={baselineY + 34}
+              y={baselineY + 37}
+              text-anchor="middle"
+              fill={isNewRollout ? '#9A4D1A' : '#4F5D57'}
+              font-family="IBM Plex Mono, ui-monospace, monospace"
+              font-size="11"
+              font-weight={isNewRollout ? '600' : '400'}
+            >
+              {snap.session}
+            </text>
+            <text
+              x={centerX}
+              y={baselineY + 52}
               text-anchor="middle"
               fill="#4F5D57"
               font-family="IBM Plex Mono, ui-monospace, monospace"
-              font-size="10"
+              font-size="10.5"
             >
               {formatTime(snap.timestamp)}
             </text>
           </g>
         );
       })}
-    </svg>
+      </svg>
+    </div>
 
     <!-- Verified vs naive sum callout strip -->
     <div class="grid grid-cols-2 gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg)] p-3">
       <div>
         <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-          Verified total
+          Verified total:
         </p>
         <p class="m-0 mt-0.5 font-mono-meta text-[length:var(--text-lg)] font-semibold text-[var(--status-verified)]">
           {example.verified_total_tokens.toLocaleString('en-US')}
@@ -257,6 +296,9 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
             <th scope="col" class="px-2.5 py-1.5 font-mono-meta font-semibold text-[var(--ink)]">
               Seq
             </th>
+            <th scope="col" class="px-2.5 py-1.5 font-mono-meta font-semibold text-[var(--ink)]">
+              Rollout
+            </th>
             <th scope="col" class="px-2.5 py-1.5 text-right font-mono-meta font-semibold text-[var(--ink)]">
               Raw
             </th>
@@ -274,12 +316,15 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
               <td class="px-2.5 py-1.5 font-mono-meta whitespace-nowrap text-[var(--ink)]">
                 #{snap.seq}
               </td>
+              <td class="px-2.5 py-1.5 font-mono-meta whitespace-nowrap text-[var(--ink-muted)]">
+                {snap.session}
+              </td>
               <td class="px-2.5 py-1.5 text-right font-mono-meta whitespace-nowrap text-[var(--ink-muted)]">
                 {snap.raw_cumulative_tokens.toLocaleString('en-US')}
               </td>
               <td class="px-2.5 py-1.5 text-right font-mono-meta font-semibold whitespace-nowrap text-[var(--accent)]">
                 {snap.computed_delta === 0
-                  ? '0'
+                  ? '+0'
                   : `+${snap.computed_delta.toLocaleString('en-US')}`}
               </td>
               <td class="px-2.5 py-1.5 text-[var(--ink-muted)]">
@@ -288,8 +333,8 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
                   : snap.seq === 2
                     ? 'Increment (13,500 − 10,000)'
                     : snap.seq === 3
-                      ? 'Idle poll (no duplicate)'
-                      : 'Reset detected'}
+                      ? 'Idle duplicate (ignored)'
+                      : 'New session rollout (starts fresh)'}
               </td>
             </tr>
           ))}
@@ -302,7 +347,7 @@ const doubleCountDiff = example.naive_sum_error - example.verified_total_tokens;
     <strong class="font-medium text-[var(--ink)]">
       Synthetic telemetry fixture · Estimated spend, not official billing.
     </strong>{' '}
-    Rendered from <code class="text-[var(--ink)]">openbill-synthetic-fixture.json</code>{' '}
-    to illustrate monotonic delta tracking with reset detection.
+    Rendered from <code class="whitespace-nowrap text-[var(--ink)]">openbill-synthetic-fixture.json</code>{' '}
+    to illustrate per-rollout cumulative delta tracking across sessions (new rollout starts fresh).
   </figcaption>
 </figure>

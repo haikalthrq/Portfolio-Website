@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://haikalathaya.cv',
+  trailingSlash: 'never',
   integrations: [react(), mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
