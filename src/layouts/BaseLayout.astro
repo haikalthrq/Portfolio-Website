@@ -14,6 +14,7 @@ interface Props {
   ogImageWidth?: number;
   ogImageHeight?: number;
   noIndex?: boolean;
+  hideChrome?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   ogImageWidth = 1200,
   ogImageHeight = 630,
   noIndex = false,
+  hideChrome = false,
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? SITE.domain;
@@ -68,10 +70,10 @@ const ogImageUrl = new URL(ogImage, siteOrigin).toString();
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <SiteHeader />
+    {!hideChrome && <SiteHeader />}
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter />
+    {!hideChrome && <SiteFooter />}
   </body>
 </html>

@@ -1,916 +1,614 @@
 ---
-import { Image } from 'astro:assets';
-import { ArrowRight, ExternalLink } from 'lucide-react';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import RingkasCitationProof from '../components/RingkasCitationProof';
-import OpenBillDeltaChart from '../components/OpenBillDeltaChart.astro';
-import { JITECS_PUBLICATION, SITE } from '../lib/site';
-import {
-  ARCHIVE_SYSTEMS,
-  AWARDS,
-  CERTIFICATIONS_AND_LANGUAGES,
-  COMMUNICATION_SUMMARY,
-  EDUCATION,
-  HERO_COPY,
-  OPENBILL_STUDY,
-  PODES_STUDY,
-  RAG_THESIS,
-  RINGKAS_STUDY,
-  WORK_EXPERIENCE,
-} from '../data/portfolio';
+import { SITE } from '../lib/site';
+import ringkasLive from '../assets/projects/ringkas-live.svg';
+import podesLive from '../assets/projects/podes-live.svg';
+import pitaLive from '../assets/projects/pita-live.svg';
+import kanvasLive from '../assets/projects/kanvas-live.svg';
 
-import ringkasVerifiedImg from '../assets/projects/ringkas-verified-citation.png';
-import podesMapImg from '../assets/projects/podes-map.png';
+const projects = [
+  {
+    n: '01',
+    name: 'RINGKAS',
+    meta: 'Citation-first BPS retrieval',
+    href: 'https://ringkasdata.com',
+    linkLabel: 'ringkasdata.com',
+    img: ringkasLive,
+    alt: 'RINGKAS live answer view with verified claim, citation chips, and source fact panel',
+    blockClass: 'b-yellow',
+    blockTitle: 'Every number carries a citation',
+    blockText:
+      'Table cells, quoted passages, and BPS Web API values across 109 official BPS publications (99 DKI Jakarta, 10 Kota Malang). Answer status is labeled: answered, partly answered, not found.',
+  },
+  {
+    n: '02',
+    name: 'PODES Batu',
+    meta: 'Village statistics, BPS Kota Batu',
+    href: 'https://podesbatu.haikalathaya.cv',
+    linkLabel: 'podesbatu.haikalathaya.cv',
+    img: podesLive,
+    alt: 'PODES Batu geospatial choropleth map of 24 villages and urban wards in Kota Batu',
+    blockClass: 'b-cobalt',
+    blockTitle: 'Zero is not missing data',
+    blockText:
+      'Built during my Jul-Sep 2025 internship at BPS Kota Batu over 2024 data. Choropleth map, rankings, and export across 24 villages and 36 indicators. Personal portfolio demo, not an official BPS portal.',
+  },
+  {
+    n: '03',
+    name: 'Pita',
+    meta: 'Audio transcription, login-protected',
+    href: 'https://pita.haikalathaya.cv',
+    linkLabel: 'pita.haikalathaya.cv',
+    img: pitaLive,
+    alt: 'Pita transcription interface, audio to text',
+    blockClass: 'b-black',
+    blockTitle: 'Audio in, transcript out',
+    blockText:
+      'Whisper Large V3 Turbo, chunked uploads up to 200 MiB, TXT, SRT, and VTT export. Files are deleted after processing.',
+  },
+  {
+    n: '04',
+    name: 'Kanvas',
+    meta: 'Image generation and editing, login-protected',
+    href: 'https://kanvas.haikalathaya.cv',
+    linkLabel: 'kanvas.haikalathaya.cv',
+    img: kanvasLive,
+    alt: 'Kanvas image studio with a generated wooden coffee shop in fog',
+    blockClass: 'b-orange',
+    blockTitle: 'Revision by revision',
+    blockText:
+      'FLUX.2 generation and editing with reference images and revision history. A vision model plans each revision before generation.',
+  },
+];
+
+const archive = [
+  { year: '2026', name: 'OpenBill', note: 'AI coding-agent usage dashboard', href: '/work/openbill' },
+  { year: '2026', name: 'RAG-Thesis', note: 'Chunking evaluation, 30 QA pairs, 416 annotations', href: '/work/rag-thesis' },
+  { year: '2025', name: 'TRIAD-Orchestration', note: 'Agent workflow with an isolated reviewer', href: 'https://github.com/haikalthrq/TRIAD-Orchestration' },
+  { year: '2025', name: 'Monke-Bot', note: 'Allowlisted systemd control from chat', href: 'https://github.com/haikalthrq/Monke-Bot' },
+  { year: '2025', name: 'JITeCS paper', note: 'Co-author, Universitas Brawijaya, DOI 10.25126/jitecs.2025101921', href: 'https://doi.org/10.25126/jitecs.2025101921' },
+];
 ---
 
 <BaseLayout
   title={SITE.defaultTitle}
   description={SITE.defaultDescription}
   canonicalPath="/"
+  hideChrome
 >
-  <!-- Section 1: Editorial Hero (12-col desktop: 7 left / 5 right) -->
-  <section
-    aria-labelledby="hero-heading"
-    class="container-editorial py-10 sm:py-12 lg:py-14"
-  >
-    <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-8">
-      <!-- Left 7 columns -->
-      <div class="min-w-0 lg:col-span-7 lg:pr-4">
-        <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          <span>{SITE.roleLabel}</span>
-          <span class="hidden text-[var(--ink-muted)] sm:inline" aria-hidden="true">·</span>
-          <span class="text-[var(--ink-muted)]">{SITE.location}</span>
-        </p>
-
-        <h1 id="hero-heading" class="mt-3 max-w-[20ch] lg:max-w-[16ch]">
-          {HERO_COPY.headline}
-        </h1>
-
-        <p class="measure mt-4 mb-0 text-[length:var(--text-lg)] leading-[1.58] text-[var(--ink-muted)] sm:mt-5">
-          {HERO_COPY.intro}
-        </p>
-
-        <!-- Primary & secondary CTAs -->
-        <div class="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <a
-            href="/#work"
-            class="interactive-link w-full justify-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF] sm:w-auto"
-          >
-            View Selected Work
-          </a>
-          <a
-            href="/about#cv"
-            class="interactive-link w-full justify-center rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-[length:var(--text-sm)] font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)] hover:text-[var(--accent)] sm:w-auto"
-          >
-            Public CV
-          </a>
-        </div>
-
-        <nav aria-label="Profile links" class="mt-5">
-          <ul class="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1 p-0 text-[length:var(--text-sm)]">
-            <li>
-              <a
-                href={SITE.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1 font-medium text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-              >
-                <span>GitHub</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={SITE.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1 font-medium text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-              >
-                <span>LinkedIn</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={`mailto:${SITE.email}`}
-                class="interactive-link font-medium text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--accent)]"
-              >
-                Email
-              </a>
-            </li>
-          </ul>
+  <div class="v3">
+    <header class="hero">
+      <img
+        class="hero-bg"
+        src={ringkasLive.src}
+        alt="RINGKAS live answer view with verified claim, five citations, and source fact panel"
+        fetchpriority="high"
+      />
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="topbar">
+        <span>©2026 Haikal Thoriq Athaya</span>
+        <nav aria-label="Primary">
+          <a href="#work">Work</a>
+          <a href="/work/ringkas">Case studies</a>
+          <a href="/about">About</a>
+          <a href="#contact">Contact</a>
         </nav>
-
-        <!-- Quiet summary ledger below CTAs -->
-        <dl class="m-0 mt-9 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-5 sm:grid-cols-3">
-          <div>
-            <dt class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              Education
-            </dt>
-            <dd class="m-0 mt-1 text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-              B.Sc. Informatics · GPA <span class="tabular-nums">3.92</span>
-            </dd>
-          </div>
-          <div>
-            <dt class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              Internship
-            </dt>
-            <dd class="m-0 mt-1 text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-              BPS Kota Batu (Jul–Sep 2025)
-            </dd>
-          </div>
-          <div>
-            <dt class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              Publication
-            </dt>
-            <dd class="m-0 mt-1 text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-              JITeCS 2025 · Co-author
-            </dd>
-          </div>
-        </dl>
       </div>
+      <p class="pill"><span class="dot" aria-hidden="true"></span>Located in Bekasi, Indonesia</p>
+      <p class="role">AI Evaluation &amp; QA<br />Universitas Brawijaya, 2026</p>
+      <h1 class="marquee" aria-label="Haikal Thoriq Athaya">
+        <span class="marquee-track" aria-hidden="true">
+          Haikal Thoriq Athaya — Haikal Thoriq Athaya —&nbsp;
+        </span>
+      </h1>
+      <button
+        type="button"
+        class="marquee-toggle"
+        id="marquee-toggle"
+        aria-pressed="false"
+      >
+        Pause name animation
+      </button>
+    </header>
 
-      <!-- Right 5 columns: interactive progressive-enhancement proof island -->
-      <div class="min-w-0 lg:col-span-5">
-        <RingkasCitationProof client:idle />
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 2: Selected Case Studies (#work, rows 01–03) -->
-  <section
-    id="work"
-    aria-labelledby="work-heading"
-    class="container-editorial"
-  >
-    <div class="border-t border-[var(--border)] py-14 sm:py-18">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <section class="intro" aria-labelledby="intro-heading">
+      <h2 id="intro-heading">
+        Retrieval, transcription, and image systems. <em>Tested</em> before they ship.
+      </h2>
       <div>
-        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          Selected Case Studies · 01–03
+        <p>
+          Informatics Engineering graduate from Universitas Brawijaya (yudisium July
+          2026, GPA 3.92). Coding agents write much of the implementation. My work is
+          specification, ground truth, evaluation, and the decision to release or refuse.
         </p>
-        <h2 id="work-heading" class="mt-2">
-          Verification in Practice
-        </h2>
+        <p>
+          RINGKAS answers questions over official BPS statistics with a citation on
+          every number, and it is still being hardened through daily QA. When the
+          evidence is missing, it refuses.
+        </p>
+        <p class="intro-links">
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="/about#cv">Public CV</a>
+          <a href={`mailto:${SITE.email}`}>Email</a>
+        </p>
       </div>
-      <p class="m-0 max-w-[44ch] text-[length:var(--text-sm)] text-[var(--ink-muted)]">
-        Three flagship systems spanning official statistical retrieval, geospatial data semantics, and zero-dependency telemetry.
-      </p>
-    </div>
+    </section>
 
-    <div class="mt-10 divide-y divide-[var(--border)]">
-      <!-- 01 RINGKAS -->
-      <article class="py-10 first:pt-2">
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div class="min-w-0 space-y-4 lg:col-span-5">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="font-mono-meta text-[length:var(--text-sm)] font-semibold text-[var(--accent)]">
-                {RINGKAS_STUDY.number}
-              </span>
-              <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-              <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                {RINGKAS_STUDY.period}
-              </span>
-              <span class="status-pill status-pill--caution">
-                {RINGKAS_STUDY.accessLabel}
-              </span>
-            </div>
-
-            <div>
-              <h3 class="text-[length:var(--text-h3)]">{RINGKAS_STUDY.title}</h3>
-              <p class="mt-1.5 mb-0 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] italic text-[var(--ink-muted)]">
-                &ldquo;{RINGKAS_STUDY.question}&rdquo;
-              </p>
-            </div>
-
-            <p class="m-0 text-[length:var(--text-sm)] leading-[1.6] text-[var(--ink)]">
-              {RINGKAS_STUDY.summary}
-            </p>
-
-            <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-              {RINGKAS_STUDY.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div class="min-w-0 lg:col-span-7">
-            <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
-              <div class="bg-[#0F1722] p-1">
-                <Image
-                  src={ringkasVerifiedImg}
-                  alt="RINGKAS verified citation interface in Indonesian answering a DKI Jakarta May 2026 Open Unemployment Rate (TPT) query with a summary header above two visible verified claim cards: Claim 1 cites 5.79% overall and Claim 2 cites 6.43% male and 4.85% female from Berita Resmi Statistik Provinsi DKI Jakarta, August 2026, page 109."
-                  width={1024}
-                  height={640}
-                  widths={[480, 768, 1024]}
-                  sizes="(max-width: 1023px) calc(100vw - 2rem), 56vw"
-                  loading="eager"
-                  decoding="async"
-                  class="block h-auto w-full rounded-[calc(var(--radius-lg)-5px)]"
-                />
-              </div>
-              <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
-                <strong class="font-medium text-[var(--ink)]">Live UI proof (Indonesian):</strong>{' '}
-                Stored verified example from <code>ringkasdata.com</code>; visible Claim 1 and Claim 2 cards cite BPS DKI Jakarta BRS August 2026, page 109.
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <!-- Full-width 3-column validated benchmark strip -->
-        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {RINGKAS_STUDY.metrics.map((metric) => (
-            <div class="flex flex-col rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-4">
-              <p class="m-0 font-mono-meta text-[length:var(--text-lg)] font-semibold text-[var(--ink)]">
-                {metric.value}
-              </p>
-              <p class="m-0 mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-                {metric.label}
-              </p>
-              <p class="m-0 mt-1 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                {metric.scope}
-              </p>
-              <div class="mt-auto pt-3">
-                <p class="m-0 border-t border-[var(--border)] pt-2 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                  <span class="font-medium text-[var(--ink)]">Limit:</span> {metric.limitation}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)] lg:max-w-[54rem]">
-            <strong class="font-medium text-[var(--ink)]">Scope note:</strong>{' '}
-            {RINGKAS_STUDY.disclaimer} {RINGKAS_STUDY.accessNote}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 lg:shrink-0">
-            <a
-              href="/work/ringkas"
-              class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
-            >
-              <span>Read case study</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-            {RINGKAS_STUDY.links.map((link) => (
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1.5 text-[length:var(--text-sm)] font-semibold underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
-              >
-                <span>{link.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </article>
-
-      <!-- 02 PODES Batu 2024 -->
-      <article class="grid grid-cols-1 gap-8 py-10 lg:grid-cols-12 lg:items-start lg:gap-10">
-        <div class="min-w-0 space-y-5 lg:col-span-7">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="font-mono-meta text-[length:var(--text-sm)] font-semibold text-[var(--accent)]">
-              {PODES_STUDY.number}
-            </span>
-            <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-            <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              {PODES_STUDY.period}
-            </span>
-            <span class="status-pill status-pill--caution">
-              {PODES_STUDY.accessLabel}
-            </span>
-          </div>
-
-          <div>
-            <h3 class="text-[length:var(--text-h3)]">{PODES_STUDY.title}</h3>
-            <p class="mt-1.5 mb-0 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] italic text-[var(--ink-muted)]">
-              &ldquo;{PODES_STUDY.question}&rdquo;
-            </p>
-          </div>
-
-          <p class="measure m-0 text-[var(--ink)]">{PODES_STUDY.summary}</p>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {PODES_STUDY.metrics.map((metric) => (
-              <div class="flex flex-col rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
-                <p class="m-0 font-mono-meta text-[length:var(--text-lg)] font-semibold text-[var(--ink)]">
-                  {metric.value}
-                </p>
-                <p class="m-0 mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-                  {metric.label}
-                </p>
-                <p class="m-0 mt-1 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                  {metric.scope}
-                </p>
-                <div class="mt-auto pt-2.5">
-                  <p class="m-0 border-t border-[var(--border)] pt-2 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                    <span class="font-medium text-[var(--ink)]">Limit:</span> {metric.limitation}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <!-- Compact semantic distinction strip -->
-          <div class="grid grid-cols-1 gap-3 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:grid-cols-2">
-            <div>
-              <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--status-verified)]">
-                0 · Valid observed count
-              </p>
-              <p class="m-0 mt-1 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                Kelurahan Temas records <strong>0</strong> hospitals — a confirmed observation that participates in sums and averages.
-              </p>
-            </div>
-            <div class="border-t border-[var(--border)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-              <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--status-caution)]">
-                N/A · Structurally unavailable
-              </p>
-              <p class="m-0 mt-1 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                <strong>5 urban kelurahan</strong> have <strong>N/A</strong> rural IKG scores — excluded from denominators rather than coerced to zero.
-              </p>
-            </div>
-          </div>
-
-          <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
-            {PODES_STUDY.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-
-          <div class="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-            <strong class="font-medium text-[var(--status-caution)]">Disclosure:</strong>{' '}
-            {PODES_STUDY.disclaimer}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-            <a
-              href="/work/podes-batu"
-              class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
-            >
-              <span>Read case study</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-            {PODES_STUDY.links.map((link) => (
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1.5 text-[length:var(--text-sm)] font-semibold underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
-              >
-                <span>{link.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div class="min-w-0 lg:col-span-5">
-          <figure class="m-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--surface)]">
-            <Image
-              src={podesMapImg}
-              alt="PODES Batu 2024 geospatial choropleth map interface rendered with Leaflet and GeoJSON over an Esri topographic basemap, displaying 24 villages and urban wards in Kota Batu shaded by the number of kindergartens (Jumlah TK) from 0 units to 14 units."
-              width={1024}
-              height={640}
-              widths={[480, 768, 1024]}
-              sizes="(max-width: 1023px) calc(100vw - 2rem), 40vw"
-              loading="eager"
-              decoding="async"
-              class="block h-auto w-full"
-            />
-            <figcaption class="border-t border-[var(--border)] bg-[var(--surface-subtle)]/70 px-4 py-2.5 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
-              <strong class="font-medium text-[var(--ink)]">Geospatial view (2024 data · 2025 internship + 2026 cont.):</strong>{' '}
-              Choropleth map across 24 Kota Batu villages/urban wards using Leaflet/GeoJSON with explicit 0-unit bucket separation.
-            </figcaption>
-          </figure>
-        </div>
-      </article>
-
-      <!-- 03 OpenBill -->
-      <article class="grid grid-cols-1 gap-8 py-10 last:pb-2 lg:grid-cols-12 lg:items-start lg:gap-10">
-        <div class="min-w-0 space-y-5 lg:col-span-7">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="font-mono-meta text-[length:var(--text-sm)] font-semibold text-[var(--accent)]">
-              {OPENBILL_STUDY.number}
-            </span>
-            <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-            <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-              {OPENBILL_STUDY.context}
-            </span>
-            <span class="status-pill status-pill--verified">
-              {OPENBILL_STUDY.accessLabel}
-            </span>
-          </div>
-
-          <div>
-            <h3 class="text-[length:var(--text-h3)]">{OPENBILL_STUDY.title}</h3>
-            <p class="mt-1.5 mb-0 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] italic text-[var(--ink-muted)]">
-              &ldquo;{OPENBILL_STUDY.question}&rdquo;
-            </p>
-          </div>
-
-          <p class="measure m-0 text-[var(--ink)]">{OPENBILL_STUDY.summary}</p>
-
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {OPENBILL_STUDY.metrics.map((metric) => (
-              <div class="flex flex-col rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] p-3.5">
-                <p class="m-0 font-mono-meta text-[length:var(--text-lg)] font-semibold text-[var(--ink)]">
-                  {metric.value}
-                </p>
-                <p class="m-0 mt-1 text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-                  {metric.label}
-                </p>
-                <p class="m-0 mt-1 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                  {metric.scope}
-                </p>
-                <div class="mt-auto pt-2.5">
-                  <p class="m-0 border-t border-[var(--border)] pt-2 text-[length:var(--text-xs)] leading-snug text-[var(--ink-muted)]">
-                    <span class="font-medium text-[var(--ink)]">Limit:</span> {metric.limitation}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <ul class="mt-4 mb-0 list-disc space-y-1.5 pl-5 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
-            {OPENBILL_STUDY.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-
-          <div class="mt-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-            <strong class="font-medium text-[var(--ink)]">Privacy &amp; billing boundary:</strong>{' '}
-            {OPENBILL_STUDY.disclaimer} {OPENBILL_STUDY.accessNote}
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-            <a
-              href="/work/openbill"
-              class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
-            >
-              <span>Read case study</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-            {OPENBILL_STUDY.links.map((link) => (
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1.5 text-[length:var(--text-sm)] font-semibold underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
-              >
-                <span>{link.label}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div class="min-w-0 lg:col-span-5">
-          <OpenBillDeltaChart />
-        </div>
-      </article>
-    </div>
-    </div>
-  </section>
-
-  <!-- Section 3: Research & Publication (#research) -->
-  <section
-    id="research"
-    aria-labelledby="research-heading"
-    class="container-editorial"
-  >
-    <div class="border-t border-[var(--border)] py-14 sm:py-18">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <dl class="facts">
       <div>
-        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          Research &amp; Publication
-        </p>
-        <h2 id="research-heading" class="mt-2">
-          Controlled Evaluation &amp; Peer-Reviewed Work
-        </h2>
+        <dt><span class="fact-num">109</span></dt>
+        <dd>official BPS publications indexed (99 DKI Jakarta, 10 Kota Malang), plus national BPS Web API</dd>
       </div>
+      <div>
+        <dt><span class="fact-num">24 / 36</span></dt>
+        <dd>villages and indicators in PODES Batu</dd>
+      </div>
+      <div>
+        <dt><span class="fact-num">3.92</span></dt>
+        <dd>GPA, Informatics, Universitas Brawijaya</dd>
+      </div>
+    </dl>
+
+    <div class="workhead" id="work">
+      <h2>Selected work</h2>
+      <span>2025 — 2026</span>
     </div>
 
-    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-      <!-- 04 RAG-Thesis -->
-      <article class="min-w-0 space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 lg:col-span-7">
-        <div class="flex min-h-[1.5rem] flex-wrap items-center gap-2 font-mono-meta text-[length:var(--text-xs)] leading-[1.35]">
-          <span class="font-semibold text-[var(--accent)]">
-            {RAG_THESIS.number}
-          </span>
-          <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-          <span class="uppercase tracking-[0.05em] text-[var(--ink-muted)]">
-            {RAG_THESIS.eyebrowPeriod}
-          </span>
-        </div>
-
-        <div>
-          <h3 class="text-[length:var(--text-h3)]">{RAG_THESIS.shortTitle}: {RAG_THESIS.title}</h3>
-          <p class="mt-1.5 mb-0 font-[family-name:var(--font-serif)] text-[length:var(--text-lg)] italic text-[var(--ink-muted)]">
-            &ldquo;{RAG_THESIS.question}&rdquo;
-          </p>
-          <p class="m-0 mt-1.5 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-            {RAG_THESIS.period}
-          </p>
-        </div>
-
-        <p class="m-0 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)]">
-          {RAG_THESIS.setup}
-        </p>
-
-        <dl class="m-0 grid grid-cols-1 gap-3 border-y border-[var(--border)] py-3 sm:grid-cols-3">
-          {RAG_THESIS.metrics.map((metric) => (
-            <div>
-              <dt class="text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                {metric.label}
-              </dt>
-              <dd class="m-0 mt-0.5 font-mono-meta text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-                {metric.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-
-        <!-- Empirical Q001 comparison table -->
-        <div
-          class="editorial-table-wrap min-w-0 rounded-[var(--radius-md)] border border-[var(--border)]"
-          tabindex="0"
-          role="region"
-          aria-label="RAG-Thesis Q001 empirical comparison table"
-        >
-          <table class="w-full min-w-[30rem] border-collapse text-left text-[length:var(--text-xs)]">
-            <caption class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-2 text-left font-mono-meta font-medium text-[var(--ink)]">
-              {RAG_THESIS.q001Caption}
-            </caption>
-            <thead>
-              <tr class="border-b border-[var(--border-strong)] bg-[var(--surface-subtle)]">
-                <th scope="col" class="px-2.5 py-2 font-mono-meta font-semibold whitespace-nowrap text-[var(--ink)]">
-                  Method
-                </th>
-                <th scope="col" class="px-2.5 py-2 font-mono-meta font-semibold whitespace-nowrap text-[var(--ink)]">
-                  Returned
-                </th>
-                <th scope="col" class="px-2.5 py-2 text-right font-mono-meta font-semibold whitespace-nowrap text-[var(--ink)]">
-                  ROUGE-L
-                </th>
-                <th scope="col" class="px-2.5 py-2 font-mono-meta font-semibold whitespace-nowrap text-[var(--ink)]">
-                  Assessment
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {RAG_THESIS.q001Rows.map((row) => (
-                <tr class="border-b border-[var(--border)] align-middle last:border-b-0">
-                  <td class="px-2.5 py-2.5 font-medium whitespace-nowrap text-[var(--ink)]">
-                    {row.method}
-                  </td>
-                  <td
-                    class:list={[
-                      'px-2.5 py-2.5 font-mono-meta font-semibold whitespace-nowrap',
-                      row.tone === 'caution'
-                        ? 'text-[var(--status-caution)]'
-                        : row.tone === 'verified'
-                          ? 'text-[var(--status-verified)]'
-                          : 'text-[var(--ink)]',
-                    ]}
-                  >
-                    {row.answer}
-                  </td>
-                  <td class="px-2.5 py-2.5 text-right font-mono-meta whitespace-nowrap text-[var(--ink)]">
-                    {row.rougeL}
-                  </td>
-                  <td class="px-2.5 py-2.5">
-                    {row.tone === 'caution' ? (
-                      <span class="status-pill status-pill--caution status-pill--compact">{row.outcome}</span>
-                    ) : row.tone === 'verified' ? (
-                      <span class="status-pill status-pill--verified status-pill--compact">{row.outcome}</span>
-                    ) : (
-                      <span class="text-[var(--ink-muted)]">{row.outcome}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <p class="m-0 text-[length:var(--text-xs)] leading-relaxed text-[var(--ink-muted)]">
-          {RAG_THESIS.q001Takeaway}
-        </p>
-
-        <p class="m-0 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-          <strong class="font-medium text-[var(--ink)]">Benchmark separation:</strong>{' '}
-          {RAG_THESIS.separationNote}
-        </p>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-          <a
-            href="/work/rag-thesis"
-            class="interactive-link gap-1.5 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-[length:var(--text-sm)] font-semibold text-[#FFFFFF] no-underline hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] hover:text-[#FFFFFF]"
-          >
-            <span>Read case study</span>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+    <section class="rows" aria-label="Selected work index">
+      {
+        projects.map((p) => (
+          <a class="row reveal" href={p.href} target="_blank" rel="noopener noreferrer">
+            <span class="row-n">{p.n}</span>
+            <span class="row-name">{p.name}</span>
+            <span class="row-meta">
+              {p.meta}
+              <br />
+              {p.linkLabel}
+            </span>
+            <img class="row-prev" src={p.img.src} alt="" loading="lazy" />
+            <img class="row-thumb" src={p.img.src} alt={p.alt} loading="lazy" />
           </a>
-          {RAG_THESIS.links.map((link) => (
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="interactive-link gap-1.5 text-[length:var(--text-sm)] font-semibold underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
-            >
-              <span>{link.label}</span>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span class="visually-hidden"> (opens in new tab)</span>
+        ))
+      }
+    </section>
+
+    <section class="blocks" aria-label="Live systems">
+      {
+        projects.map((p) => (
+          <article class={`block ${p.blockClass} reveal`}>
+            <p class="block-n">
+              {p.n} / {p.name.toUpperCase()}
+            </p>
+            <h3>{p.blockTitle}</h3>
+            <p class="block-text">{p.blockText}</p>
+            <a class="block-link" href={p.href} target="_blank" rel="noopener noreferrer">
+              Open {p.linkLabel}
             </a>
-          ))}
-        </div>
-      </article>
+            <img src={p.img.src} alt={p.alt} loading="lazy" />
+          </article>
+        ))
+      }
+    </section>
 
-      <!-- Peer-Reviewed Journal Paper (JITeCS 2025) -->
-      <article class="min-w-0 space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-subtle)] p-5 sm:p-6 lg:col-span-5">
-        <div class="flex min-h-[1.5rem] flex-wrap items-center gap-2 font-mono-meta text-[length:var(--text-xs)] leading-[1.35]">
-          <span class="font-semibold uppercase tracking-[0.05em] text-[var(--accent)]">
-            Journal
-          </span>
-          <span class="text-[var(--ink-muted)]" aria-hidden="true">·</span>
-          <span class="uppercase tracking-[0.05em] text-[var(--ink-muted)]">
-            Peer-Reviewed · {JITECS_PUBLICATION.year}
-          </span>
-        </div>
-
-        <h3 class="text-[length:var(--text-h3)]">
-          {JITECS_PUBLICATION.title}
-        </h3>
-
-        <p class="m-0 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-          <strong class="font-semibold text-[var(--ink)]">{JITECS_PUBLICATION.role}</strong> ·{' '}
-          <em>{JITECS_PUBLICATION.journal}</em>, {JITECS_PUBLICATION.publisher},{' '}
-          {JITECS_PUBLICATION.year}.
-        </p>
-
-        <dl class="m-0 space-y-2 border-t border-[var(--border)] pt-4 font-mono-meta text-[length:var(--text-xs)]">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <dt class="text-[var(--ink-muted)]">DOI</dt>
-            <dd class="m-0">
-              <a
-                href={JITECS_PUBLICATION.doiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1 font-medium underline underline-offset-4"
-              >
-                <span>{JITECS_PUBLICATION.doi}</span>
-                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            </dd>
-          </div>
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <dt class="text-[var(--ink-muted)]">GARUDA</dt>
-            <dd class="m-0">
-              <a
-                href={JITECS_PUBLICATION.garudaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="interactive-link gap-1 font-medium underline underline-offset-4"
-              >
-                <span>Author ID {JITECS_PUBLICATION.garudaId}</span>
-                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span class="visually-hidden"> (opens in new tab)</span>
-              </a>
-            </dd>
-          </div>
-        </dl>
-      </article>
-    </div>
-    </div>
-  </section>
-
-  <!-- Section 4: Experience, Education & Recognition (#experience) -->
-  <section
-    id="experience"
-    aria-labelledby="experience-heading"
-    class="container-editorial"
-  >
-    <div class="border-t border-[var(--border)] py-14 sm:py-18">
-    <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-      Experience, Education &amp; Recognition
-    </p>
-    <h2 id="experience-heading" class="mt-2">
-      Credentials &amp; Track Record
-    </h2>
-
-    <div class="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
-      <!-- Left column: Work Experience & Education -->
-      <div class="space-y-10 lg:col-span-6">
-        <div>
-          <h3 class="border-b border-[var(--border-strong)] pb-2.5 text-[length:var(--text-h3)]">
-            Work Experience
-          </h3>
-          <div class="divide-y divide-[var(--border)]">
-            {WORK_EXPERIENCE.map((item) => (
-              <div class="py-4">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)]">
-                    {item.role}
-                  </p>
-                  <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                    {item.period}
-                  </p>
-                </div>
-                <p class="m-0 mt-0.5 text-[length:var(--text-sm)] font-medium text-[var(--accent)]">
-                  {item.organization}
-                </p>
-                <p class="m-0 mt-2 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 class="border-b border-[var(--border-strong)] pb-2.5 text-[length:var(--text-h3)]">
-            Education
-          </h3>
-          <div class="divide-y divide-[var(--border)]">
-            {EDUCATION.map((item) => (
-              <div class="py-4">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p class="m-0 text-[length:var(--text-base)] font-semibold text-[var(--ink)]">
-                    {item.role}
-                  </p>
-                  <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                    {item.period}
-                  </p>
-                </div>
-                <p class="m-0 mt-0.5 text-[length:var(--text-sm)] font-medium text-[var(--accent)]">
-                  {item.organization}
-                </p>
-                <p class="m-0 mt-2 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <!-- Right column: Certifications/Languages & Awards/Communication -->
-      <div class="space-y-10 lg:col-span-6">
-        <div>
-          <h3 class="border-b border-[var(--border-strong)] pb-2.5 text-[length:var(--text-h3)]">
-            Certifications &amp; Languages
-          </h3>
-          <div class="divide-y divide-[var(--border)]">
-            {CERTIFICATIONS_AND_LANGUAGES.map((item) => (
-              <div class="py-3.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <p class="m-0 text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-                    {item.title}
-                  </p>
-                  <p class="m-0 font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                    {item.period}
-                  </p>
-                </div>
-                <p class="m-0 mt-1 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h3 class="border-b border-[var(--border-strong)] pb-2.5 text-[length:var(--text-h3)]">
-            Awards &amp; Communication
-          </h3>
-          <ul class="m-0 list-none divide-y divide-[var(--border)] p-0">
-            {AWARDS.map((award) => (
-              <li class="py-3.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <span class="text-[length:var(--text-sm)] font-semibold text-[var(--ink)]">
-                    {award.title}
-                  </span>
-                  <span class="font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                    {award.year}
-                  </span>
-                </div>
-                <p class="m-0 mt-1 text-[length:var(--text-sm)] text-[var(--ink-muted)]">
-                  {award.detail}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p class="m-0 mt-4 rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface-subtle)] p-4 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink-muted)]">
-            {COMMUNICATION_SUMMARY}
-          </p>
-        </div>
-      </div>
-    </div>
-    </div>
-  </section>
-
-  <!-- Section 5: Selected Systems & Archive (#systems) -->
-  <section
-    id="systems"
-    aria-labelledby="systems-heading"
-    class="container-editorial"
-  >
-    <div class="border-t border-[var(--border)] py-14 sm:py-18">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="m-0 font-mono-meta text-[length:var(--text-xs)] font-medium uppercase tracking-[0.06em] text-[var(--accent)]">
-          Selected Systems &amp; Archive
-        </p>
-        <h2 id="systems-heading" class="mt-2">
-          Additional Production &amp; Open-Source Systems
-        </h2>
-      </div>
-      <p class="m-0 max-w-[44ch] text-[length:var(--text-sm)] text-[var(--ink-muted)]">
-        Login-protected apps pair directly with public showcases so reviewers without accounts can inspect architecture and verification notes.
+    <section class="archive" aria-labelledby="archive-heading">
+      <h2 id="archive-heading">Archive</h2>
+      {
+        archive.map((a) => (
+          <a
+            class="arow reveal"
+            href={a.href}
+            {...(a.href.startsWith('http')
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
+          >
+            <span class="arow-y">{a.year}</span>
+            <span class="arow-name">{a.name}</span>
+            <span class="arow-note">{a.note}</span>
+          </a>
+        ))
+      }
+      <p class="archive-more">
+        Full case studies:
+        <a href="/work/ringkas">RINGKAS</a>
+        <a href="/work/podes-batu">PODES Batu</a>
+        <a href="/work/openbill">OpenBill</a>
+        <a href="/work/rag-thesis">RAG-Thesis</a>
+        <a href="/about">About and CV</a>
       </p>
-    </div>
+    </section>
 
-    <div
-      class="editorial-table-wrap mt-8 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]"
-      tabindex="0"
-      role="region"
-      aria-label="Selected systems and archive table"
-    >
-      <table class="w-full min-w-[48rem] border-collapse text-left text-[length:var(--text-sm)]">
-        <caption class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-left font-mono-meta text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-          5 archived systems — one row per project with explicit access status and public links.
-        </caption>
-        <thead>
-          <tr class="border-b border-[var(--border-strong)] bg-[var(--surface-subtle)]">
-            <th scope="col" class="px-4 py-3 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-              System
-            </th>
-            <th scope="col" class="px-4 py-3 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-              Scope &amp; Verified Notes
-            </th>
-            <th scope="col" class="px-4 py-3 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-              Access
-            </th>
-            <th scope="col" class="px-4 py-3 font-mono-meta text-[length:var(--text-xs)] font-semibold text-[var(--ink)]">
-              Links
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {ARCHIVE_SYSTEMS.map((sys) => (
-            <tr class="border-b border-[var(--border)] align-top last:border-b-0">
-              <th
-                scope="row"
-                class="px-4 py-3.5 font-[family-name:var(--font-serif)] text-[length:var(--text-base)] font-semibold whitespace-nowrap text-[var(--ink)]"
-              >
-                {sys.name}
-              </th>
-              <td class="px-4 py-3.5 text-[length:var(--text-sm)] leading-relaxed text-[var(--ink)]">
-                <p class="m-0">{sys.stackAndNotes}</p>
-                <p class="m-0 mt-1 text-[length:var(--text-xs)] text-[var(--ink-muted)]">
-                  {sys.verifiedHighlight}
-                </p>
-              </td>
-              <td class="px-4 py-3.5 whitespace-nowrap">
-                {sys.accessTone === 'verified' ? (
-                  <span class="status-pill status-pill--verified">{sys.accessLabel}</span>
-                ) : sys.accessTone === 'caution' ? (
-                  <span class="status-pill status-pill--caution">{sys.accessLabel}</span>
-                ) : (
-                  <span class="status-pill text-[var(--ink)]">{sys.accessLabel}</span>
-                )}
-              </td>
-              <td class="px-4 py-3.5">
-                <ul class="m-0 flex list-none flex-col gap-1 p-0">
-                  {sys.links.map((link) => (
-                    <li class="whitespace-nowrap">
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="interactive-link gap-1 font-mono-meta text-[length:var(--text-xs)] font-medium underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--accent)]"
-                      >
-                        <span>{link.label}</span>
-                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        <span class="visually-hidden"> (opens in new tab)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    </div>
-  </section>
+    <footer class="foot" id="contact">
+      <p class="foot-big">Haikal Thoriq<br />Athaya</p>
+      <p><a class="foot-mail" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <div class="foot-cols">
+        <span>Bekasi, Indonesia</span>
+        <span>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          {' · '}
+          <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          {' · '}
+          <a href="/about#cv">CV</a>
+        </span>
+        <span>©2026</span>
+      </div>
+    </footer>
+  </div>
 </BaseLayout>
+
+<style>
+  .v3 {
+    --cobalt: #1d4ed8;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #0a0a0a;
+    background: #fff;
+    overflow-x: clip;
+  }
+  .v3 a { color: inherit; }
+  .v3 :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+    background: #0b1e3a;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0.88;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-bg { animation: hero-zoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes hero-zoom {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
+    }
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 15, 35, 0.55),
+      transparent 35%,
+      transparent 55%,
+      rgba(5, 15, 35, 0.72)
+    );
+  }
+  .topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 28px;
+    color: #fff;
+    font-size: 14px;
+  }
+  .topbar nav { display: flex; gap: 28px; flex-wrap: wrap; }
+  .topbar a { text-decoration: none; }
+  .topbar a:hover { text-decoration: underline; }
+  .pill {
+    position: absolute;
+    left: 28px;
+    bottom: 200px;
+    z-index: 4;
+    margin: 0;
+    background: #0a0a0a;
+    color: #fff;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #2ee06f; }
+  .role {
+    position: absolute;
+    right: 28px;
+    bottom: 206px;
+    z-index: 4;
+    margin: 0;
+    color: #fff;
+    text-align: right;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .marquee {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    z-index: 4;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 500;
+  }
+  .marquee-track {
+    display: inline-block;
+    font-size: clamp(84px, 15vw, 230px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee-track { animation: marquee-move 22s linear infinite; }
+    .hero:hover .marquee-track,
+    .hero:focus-within .marquee-track,
+    .marquee-track.paused { animation-play-state: paused; }
+    @keyframes marquee-move {
+      to { transform: translateX(-50%); }
+    }
+  }
+  .marquee-toggle {
+    position: absolute;
+    right: 28px;
+    bottom: 168px;
+    z-index: 6;
+    background: rgba(10, 10, 10, 0.75);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-toggle { display: none; }
+  }
+  @media (max-width: 640px) {
+    .role { display: none; }
+    .pill { bottom: 150px; left: 16px; }
+    .topbar { padding: 16px; }
+    .topbar nav { gap: 16px; }
+    .marquee-toggle { right: 16px; bottom: 118px; }
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 60px;
+    padding: 90px 28px;
+    max-width: 1500px;
+    margin: auto;
+  }
+  @media (max-width: 800px) { .intro { grid-template-columns: 1fr; gap: 28px; } }
+  .intro h2 {
+    font-size: clamp(34px, 4.6vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    margin: 0;
+  }
+  .intro h2 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; }
+  .intro p { font-size: 16px; line-height: 1.65; color: #444; max-width: 460px; }
+  .intro-links { display: flex; gap: 22px; flex-wrap: wrap; }
+  .intro-links a { font-weight: 600; color: #0a0a0a; }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #0a0a0a;
+    margin: 0 28px;
+    padding: 0;
+  }
+  @media (max-width: 640px) { .facts { grid-template-columns: 1fr; } }
+  .facts > div { padding: 22px 18px 30px; border-right: 1px solid #ddd; }
+  .fact-num {
+    font-size: 42px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    display: block;
+  }
+  .facts dd { margin: 6px 0 0; color: #666; font-size: 13px; line-height: 1.55; }
+
+  .workhead {
+    padding: 100px 28px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+  }
+  .workhead h2 {
+    font-size: clamp(52px, 9vw, 140px);
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    margin: 0;
+    font-weight: 500;
+  }
+  .workhead span { font-size: 13px; color: #666; }
+  .rows { padding: 30px 28px 90px; }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 70px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 34px 0;
+    border-top: 1px solid #0a0a0a;
+    text-decoration: none;
+  }
+  .row:last-child { border-bottom: 1px solid #0a0a0a; }
+  .row-n { font-size: 13px; color: #666; }
+  .row-name {
+    font-size: clamp(42px, 7.5vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row-name { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s; }
+  }
+  .row:hover .row-name,
+  .row:focus-visible .row-name {
+    transform: translateX(26px);
+    color: var(--cobalt);
+  }
+  .row-meta { text-align: right; color: #555; font-size: 14px; line-height: 1.6; }
+  .row-prev {
+    position: absolute;
+    right: 18%;
+    top: 50%;
+    width: 340px;
+    height: 210px;
+    object-fit: cover;
+    object-position: top;
+    transform: translateY(-50%) rotate(-4deg) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row-prev { transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  }
+  .row:hover .row-prev,
+  .row:focus-visible .row-prev {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-2deg) scale(1);
+  }
+  .row-thumb { display: none; }
+  @media (max-width: 800px) {
+    .row { grid-template-columns: 44px 1fr; }
+    .row-meta, .row-prev { display: none; }
+    .row-thumb {
+      display: block;
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      object-position: top;
+    }
+    .row:hover .row-name, .row:focus-visible .row-name { transform: none; }
+  }
+
+  .blocks { display: grid; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 800px) { .blocks { grid-template-columns: 1fr; } }
+  .block {
+    padding: 44px 28px 0;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+  .block-n { font-size: 13px; margin: 0; letter-spacing: 0.08em; }
+  .block h3 {
+    font-size: clamp(40px, 5.5vw, 76px);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    margin: 14px 0;
+    font-weight: 500;
+  }
+  .block-text { font-size: 15px; line-height: 1.65; max-width: 460px; }
+  .block-link { font-weight: 600; margin-bottom: 28px; }
+  .block img {
+    margin-top: auto;
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .b-yellow { background: #f5b301; }
+  .b-cobalt { background: var(--cobalt); color: #fff; }
+  .b-black { background: #0a0a0a; color: #fff; }
+  .b-orange { background: #ff5a1f; }
+
+  .archive { padding: 100px 28px; }
+  .archive h2 {
+    font-size: clamp(48px, 8vw, 120px);
+    letter-spacing: -0.045em;
+    margin: 0 0 40px;
+    font-weight: 500;
+  }
+  .arow {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 20px;
+    padding: 22px 14px;
+    margin: 0 -14px;
+    border-bottom: 1px solid #ddd;
+    align-items: baseline;
+    text-decoration: none;
+  }
+  .arow:hover, .arow:focus-visible { background: #eef2ff; }
+  .arow-y { color: var(--cobalt); font-size: 13px; }
+  .arow-name { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
+  .arow-note { color: #666; font-size: 14px; text-align: right; }
+  @media (max-width: 640px) {
+    .arow { grid-template-columns: 56px 1fr; }
+    .arow-note { grid-column: 2; text-align: left; }
+  }
+  .archive-more { margin-top: 34px; display: flex; gap: 20px; flex-wrap: wrap; color: #555; }
+  .archive-more a { font-weight: 600; color: #0a0a0a; }
+
+  .foot { background: #0a0a0a; color: #fff; padding: 90px 28px 40px; overflow: hidden; }
+  .foot-big {
+    font-size: clamp(52px, 10vw, 160px);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    font-weight: 500;
+    margin: 0;
+  }
+  .foot-mail { color: #6ea8ff; font-size: clamp(22px, 3.4vw, 44px); text-decoration: none; }
+  .foot-cols {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 70px;
+    color: #999;
+    font-size: 13px;
+  }
+  .foot-cols a { color: #ccc; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .v3.js .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v3.js .reveal.in { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector('.v3');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduced) {
+    root.classList.add('js');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12 },
+    );
+    root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  }
+
+  const toggle = document.getElementById('marquee-toggle');
+  const track = document.querySelector('.marquee-track');
+  if (toggle && track) {
+    toggle.addEventListener('click', () => {
+      const paused = track.classList.toggle('paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.textContent = paused ? 'Play name animation' : 'Pause name animation';
+    });
+  }
+</script>
