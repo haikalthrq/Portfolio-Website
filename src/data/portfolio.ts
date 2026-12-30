@@ -71,9 +71,9 @@ function validateMetrics(
 }
 
 export const HERO_COPY = {
-  headline: 'I build AI and data systems that people can verify.',
+  headline: 'Applied AI, data, and backend systems.',
   intro:
-    'Informatics Engineering graduate from Universitas Brawijaya (Cum Laude, GPA 3.92). I build citation-grounded AI retrieval over official Indonesian statistics, geospatial portals, and reproducible evaluation tooling.',
+    'Informatics Engineering graduate from Universitas Brawijaya (yudisium July 2026, GPA 3.92). Current live work includes RINGKAS (ringkasdata.com), Pita, Kanvas, and the PODES Batu dashboard. RINGKAS is still being hardened through daily QA; it is not presented here as a finished trusted-data product.',
 } as const;
 
 export const RINGKAS_STUDY: FlagshipCaseStudy = {
@@ -91,49 +91,54 @@ export const RINGKAS_STUDY: FlagshipCaseStudy = {
   summary:
     'Specification-driven & verification-first engineering across 109 official BPS publications (ID/EN) plus the national BPS Web API. Coding agents accelerate drafting, while I own architecture, corpus contracts, acceptance criteria, diff review, live black-box QA, and release gates.',
   highlights: [
-    'Daily double-reproduction black-box QA against primary BPS publications (187/189 issues closed across 255 merged PRs in the first 3 months).',
+    'Daily black-box QA against primary BPS publications, with findings reproduced before filing. Known limitations remain open, including follow-up arithmetic, source follow-ups, and occasional empty answer bodies.',
     'Closed defect #483 (multi-unit chart mixing): separated incompatible units (years, Rupiah, index points) instead of plotting on one Y-axis.',
     'Closed & live-verified defect #491 (metric semantic confusion): fixed in PR #495 (commit 08aa1b8) and live-verified on production build cb8f33727712 with a bidirectional scope-denominator guard separating total PDRB growth from per-capita PDRB.',
   ],
   metrics: validateMetrics(
     [
       {
-        id: 'parser_cell_exact_match',
-        label: 'Verified exact cell-value match',
-        value: '98.5%',
-        sampleSize: 339,
-        sampleUnit: 'verified cells (334/339 exact, from 807-cell independent ground truth)',
-        scope: '334/339 exact verified cells from 807-cell audit · 1.000 detection F1 · 266 s warm median/doc',
-        method: 'Controlled PDF parser audit',
-        sourceUrl: 'https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md',
-        limitation: 'PDF table-extraction fidelity only — not end-to-end chatbot answer accuracy.',
+        id: 'ringkas_publication_coverage',
+        label: 'BPS publications indexed',
+        value: '109',
+        sampleSize: 109,
+        sampleUnit: 'official BPS publications (99 DKI Jakarta, 10 Kota Malang)',
+        scope: 'Current indexed corpus, plus the national BPS Web API.',
+        method: 'Production catalogue count, December 2026',
+        sourceUrl: 'https://ringkasdata.com',
+        limitation: 'Coverage is not yet nationwide.',
       },
       {
-        id: 'atomic_facts_exact_answers',
-        label: 'Atomic-facts exact table answers',
-        value: '22/22',
-        sampleSize: 43,
-        sampleUnit: 'controlled benchmark cases (28 table [22 exact + 6 ambiguous abstentions], 15 narrative)',
-        scope: '22 exact table + 6 ambiguous abstentions + 15 narrative = 43 cases · 0 false positives · 0.857 Cell Table Hit@5 (vs 0.750 hybrid)',
-        method: 'Controlled tabular & retrieval benchmark',
-        sourceUrl: 'https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md',
-        limitation: 'Controlled 43-case suite with generation disabled; not an open-domain accuracy claim.',
-      },
-      {
-        id: 'embeddinggemma_qdrant_latency',
-        label: 'EmbeddingGemma-2 p95 latency',
-        value: '1,296 ms',
+        id: 'ringkas_languages',
+        label: 'Query languages',
+        value: 'ID / EN',
         sampleSize: null,
         benchmarkCondition: {
-          kind: 'latency_gate',
-          workload: 'Qdrant dense query p95 at concurrency 4 (CPU; 0.606 dense-only Recall@10)',
-          threshold: '<= 3,000 ms CPU gate (BGE-M3 rejected at 3,752 ms)',
+          kind: 'protocol_gate',
+          workload: 'Indonesian and English statistical questions',
+          threshold: 'Answers stay bound to cited BPS sources',
         },
-        sampleUnit: 'p95 query latency at concurrency 4 on CPU',
-        scope: 'Qdrant CPU gate @ concurrency 4 · 0.606 dense-only Recall@10 · BGE-M3 rejected at 3,752 ms',
-        method: 'Gated Qdrant dense embedding latency benchmark',
-        sourceUrl: 'https://github.com/haikalthrq/ringkas-showcase/blob/main/docs/evaluation.md',
-        limitation: 'Dense-only CPU gate; excludes reranker and end-to-end LLM generation latency.',
+        sampleUnit: 'supported query languages',
+        scope: 'Indonesian and English questions over the same cited sources.',
+        method: 'Live product behaviour',
+        sourceUrl: 'https://ringkasdata.com',
+        limitation: 'Natural follow-up conversation is weaker than explicit lookup.',
+      },
+      {
+        id: 'ringkas_qa_cadence',
+        label: 'QA cadence',
+        value: 'Daily',
+        sampleSize: null,
+        benchmarkCondition: {
+          kind: 'protocol_gate',
+          workload: 'Scheduled live QA plus natural persona conversations',
+          threshold: 'Findings reproduced and checked against primary BPS sources before filing',
+        },
+        sampleUnit: 'scheduled QA cadence',
+        scope: 'Daily scheduled checks; open findings tracked in the project issue list.',
+        method: 'Black-box QA against primary BPS publications',
+        sourceUrl: 'https://github.com/haikalthrq/ringkas-showcase',
+        limitation: 'QA evidence, not a measured end-to-end accuracy claim.',
       },
     ],
     'ringkas',
@@ -458,7 +463,7 @@ export const ARCHIVE_SYSTEMS: readonly ArchiveSystem[] = [
     stackAndNotes:
       'Zero-dep Node.js + FFmpeg Whisper Large V3 Turbo transcription studio with 200 MiB chunked uploads and ephemeral zero-disk retention.',
     verifiedHighlight:
-      'Verified live & mock-tested fixes: VTT vs. SRT subtitle mismatch, stale transcript persistence on audio swap.',
+      'Scheduled live and repository QA; login-protected transcription studio.',
     accessLabel: 'Login-protected',
     accessTone: 'caution',
     links: [
@@ -471,7 +476,7 @@ export const ARCHIVE_SYSTEMS: readonly ArchiveSystem[] = [
     stackAndNotes:
       'Zero-dep Node.js FLUX.2 multi-turn image studio & API gateway with Vision LLM AI Director and 3-account Cloudflare failover.',
     verifiedHighlight:
-      'Verified QA & mock-based tests: ephemeral admin warning, login dark-theme state.',
+      'Scheduled live and repository QA. Generation was failing at the AI Director step in late December 2026 and is tracked openly.',
     accessLabel: 'Login-protected',
     accessTone: 'caution',
     links: [
